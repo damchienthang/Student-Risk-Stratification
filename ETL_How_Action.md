@@ -16,7 +16,7 @@
 |---|---|---|---|
 | **Nguồn** | Open University UK | Polytechnic Institute Bragança | Cortez & Silva, 2008 |
 | **File đầu vào** | `student_features_labeled.csv` (đã qua `01_data_cleaning.ipynb`) | `uci_dropout/data.csv` | `student-mat.csv` + `student-por.csv` |
-| **Số dòng** | ~32,593 (sau dedup theo `id_student`) | 4,424 | 649 + 649 = 1,298 |
+| **Số dòng** | ~32,593 (28,785 sau dedup theo `id_student`) | 4,424 | 395 + 649 = 1,044 |
 | **Thang điểm** | 0–100 (`avg_score`) | 0–20 (grade per semester) | 0–20 (G1, G2, G3) |
 | **Ngưỡng qua môn** | 40 / 100 | 10 / 20 | 10 / 20 |
 | **Có dữ liệu LMS** | ✅ (`total_clicks`, `active_days`, `n_late`, `avg_tma_score`) | ❌ | ❌ |
@@ -93,7 +93,7 @@ Một số cột của DataMart VN không có trường dữ liệu tương ứn
 | `admission_score_norm` | OULAD không có điểm tuyển sinh | `education_num / 4.0` (trình độ học vấn đã mã hóa từ `01_data_cleaning`) | Trình độ học vấn tương quan với năng lực đầu vào |
 | `admission_score_norm` | UCI Perf không có điểm tuyển sinh | `(Medu + Fedu) / 8.0` | Nghiên cứu giáo dục học xác nhận học vấn phụ huynh tương quan với đầu vào |
 | `training_point_norm` | UCI Perf không có điểm rèn luyện | `(1 − absences / 93).clip(0, 1)` | Vắng mặt nhiều → điểm rèn luyện thấp; 93 là giá trị max của absences |
-| `cumulative_credit_debt` | OULAD không track nợ tín chỉ từng môn | `0` (hằng số) | Không có proxy hợp lý — ghi nhận là missing semantic |
+| `cumulative_credit_debt` | OULAD không track nợ tín chỉ từng môn | `0` (gán `1` nếu `final_result == 'Fail'` trong `01B_ETL_OULAD.ipynb`) | Proxy thô — ghi nhận là missing semantic |
 
 ### 2.5 Nhãn Mục Tiêu Không Có Mức "High (2)" Trong UCI Dropout
 
@@ -148,8 +148,8 @@ Một số cột của DataMart VN không có trường dữ liệu tương ứn
 ### Cột 7: `cumulative_credit_debt`
 | | OULAD | UCI Dropout | UCI Perf |
 |---|---|---|---|
-| **Nguồn** | Không có | `enrolled - approved` (kỳ 2) | `failures` |
-| **Công thức** | `0` | `(enrolled − approved).clip(0) × 3` | `failures × 6` |
+| **Nguồn** | `final_result` (proxy thô) | `enrolled - approved` (kỳ 2) | `failures` |
+| **Công thức** | `1 if Fail else 0` | `(enrolled − approved).clip(0) × 3` | `failures × 6` |
 
 ### Cột 8: `gpa_current_semester` ∈ [0, 4]
 | | OULAD | UCI Dropout | UCI Perf |
@@ -213,13 +213,12 @@ Placeholder. Được sinh ra bởi mô hình ML ở chặng 2. Mặc định `0
 
 **Quy tắc gán nhãn theo nguồn:**
 
-| OULAD (`final_result` + `gpa`) | → `target_risk_level` |
+| OULAD (`01B_ETL_OULAD.ipynb` kế thừa `risk_level` từ `01_data_cleaning.ipynb`) | → `target_risk_level` |
 |---|---|
-| `Withdrawn` (bất kể GPA) | → 3 |
-| `Fail` (bất kể GPA) | → 2 |
-| `Pass/Distinction` và GPA ≥ 3.2 | → 0 |
-| `Pass/Distinction` và GPA ≥ 2.5 | → 1 |
-| `Pass/Distinction` và GPA < 2.5 | → 2 |
+| `Fail` hoặc `Withdrawn` (thực tế `oulad_datamart.csv`: 15,307 mẫu = 53.2%) | → 3 (Very High) |
+| `Pass` nhưng điểm rất thấp hoặc không tương tác VLE (529 mẫu = 1.8%) | → 2 (High) |
+| `Pass` nhưng điểm biên / TMA yếu / nộp muộn (3,648 mẫu = 12.7%) | → 1 (Medium) |
+| `Pass` / `Distinction` ổn định (9,301 mẫu = 32.3%) | → 0 (Low) |
 
 | UCI Dropout (`Target`) | → `target_risk_level` |
 |---|---|
