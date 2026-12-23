@@ -39,7 +39,7 @@
 
 /* ── RESET ───────────────────────────────────────────────── */
 html {
-    font-size: 78%; /* 1rem = 12.5px */
+    font-size: 16px; /* Chuẩn quốc tế 1rem = 16px */
 }
 
 *,
@@ -54,8 +54,8 @@ body {
     font-family: 'Inter', -apple-system, system-ui, sans-serif;
     background: var(--bg);
     color: var(--text-main);
-    font-size: 14px;
-    line-height: 1.55;
+    font-size: 15px;
+    line-height: 1.6;
     overflow-x: hidden;
 }
 
@@ -132,7 +132,7 @@ select {
     background: transparent;
     border-radius: var(--radius-md);
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     cursor: pointer;
     transition: var(--transition);
@@ -305,11 +305,11 @@ select {
 }
 
 .stat-label {
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.8125rem;
+    font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.05em;
     margin-bottom: 8px;
     position: relative;
     z-index: 1;
@@ -471,18 +471,19 @@ table {
 
 th {
     background: #F8FAFC;
-    padding: 10px 14px;
+    padding: 12px 14px;
     text-align: left;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--text-light);
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
     border-bottom: 1px solid var(--border-light);
 }
 
 td {
-    padding: 10px 14px;
+    padding: 12px 14px;
+    font-size: 0.9375rem;
     border-bottom: 1px solid var(--border-light);
 }
 
