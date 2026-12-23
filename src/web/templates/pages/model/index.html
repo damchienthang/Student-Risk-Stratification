@@ -70,15 +70,15 @@
     color: var(--secondary);
     line-height: 1.1;
     margin-bottom: 6px;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--font-display);
   }
 
   .model-stat-label {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.04em;
   }
 
   /* ── PROSE LAYOUT ──────────────────────────────────────── */
@@ -187,10 +187,10 @@
     right: 20px;
     padding: 3px 10px;
     border-radius: 100px;
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.04em;
   }
 
   .algo-badge.best-badge {
@@ -316,10 +316,10 @@
   .model-table th {
     background: #0f172a;
     color: white;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.04em;
     padding: 14px 20px;
   }
 
@@ -510,65 +510,72 @@
 </section>
 
 <!-- ── PHẦN 3: ĐỐI SÁNH HIỆU NĂNG ───────────────────────────── -->
-<section class="section" id="comparison" style="background:white; padding: 64px 0;">
+<section class="section" id="comparison" style="background:white; padding: var(--section-py) 0;">
   <div class="container">
     <div class="prose-section">
+      {% set best_name = metrics_summary.best_model %}
+      {% set ranking = metrics_summary.ranking %}
+      {% set models_map = metrics_summary.models %}
       <span class="section-label">Đánh Giá Hiệu Suất</span>
-      <h2 class="section-h2">Kết Quả Đối Sánh Mô Hình Trên Tập Validation (Kiểm Thử Huấn Luyện)</h2>
+      <h2 class="section-h2">Kết Quả Đối Sánh 4 Mô Hình (Validation &amp; Test)</h2>
       <p class="prose-body">
-        Kết quả đánh giá của 4 mô hình được huấn luyện trên cùng một điều kiện dữ liệu và đánh giá trên tập Validation
-        (tập kiểm thử chéo trong quá trình huấn luyện và tối ưu siêu tham số để lựa chọn thuật toán tốt nhất):
+        Tất cả 4 mô hình được huấn luyện và đánh giá công bằng trên cùng tập chia Stratified (Train / Validation / Test).
+        Mô hình tối ưu (<strong>{{ best_name }}</strong>) được <strong>chọn tự động</strong> theo điểm <strong>F1-Score (Macro)</strong> cao nhất trên tập Validation (không gán cứng).
       </p>
 
-      <table class="model-table">
-        <thead>
-          <tr>
-            <th>Thuật Toán</th>
-            <th>F1-Score (Macro)</th>
-            <th>Độ Chính Xác (Accuracy)</th>
-            <th>Chỉ Số AUC-ROC</th>
-            <th>Đánh giá trạng thái</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="highlighted-row" style="background: rgba(200, 16, 46, 0.035);">
-            <td><strong class="text-primary">LightGBM</strong></td>
-            <td><strong>84.03%</strong></td>
-            <td><strong>92.08%</strong></td>
-            <td><strong>98.68%</strong></td>
-            <td><span class="badge badge-low" style="background:#fee2e2; color:var(--primary);">TỐI ƯU NHẤT</span></td>
-          </tr>
-          <tr>
-            <td>XGBoost</td>
-            <td>83.56%</td>
-            <td>91.93%</td>
-            <td>98.72%</td>
-            <td><span class="badge badge-medium">HIỆU NĂNG CAO</span></td>
-          </tr>
-          <tr>
-            <td>Random Forest</td>
-            <td>83.31%</td>
-            <td>91.55%</td>
-            <td>98.45%</td>
-            <td><span class="badge badge-medium">ỔN ĐỊNH</span></td>
-          </tr>
-          <tr>
-            <td>Logistic Regression</td>
-            <td>70.41%</td>
-            <td>83.31%</td>
-            <td>96.24%</td>
-            <td><span class="badge badge-high">CƠ BẢN</span></td>
-          </tr>
-        </tbody>
-      </table>
+      <div style="overflow-x:auto;">
+        <table class="model-table">
+          <thead>
+            <tr>
+              <th>Hạng</th>
+              <th>Thuật Toán</th>
+              <th>Val F1 Macro</th>
+              <th>Test F1 Macro</th>
+              <th>Test Accuracy</th>
+              <th>Test Bal. Acc</th>
+              <th>Test AUC-ROC</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for name in ranking %}
+            {% set m = models_map[name] %}
+            <tr class="{% if name == best_name %}highlighted-row{% endif %}" {% if name == best_name %}style="background: rgba(200, 16, 46, 0.035);"{% endif %}>
+              <td><strong>#{{ loop.index }}</strong></td>
+              <td><strong {% if name == best_name %}class="text-primary"{% endif %}>{{ name }}</strong></td>
+              <td>{{ "%.2f"|format((m.f1_macro or 0) * 100) }}%</td>
+              <td><strong>{{ "%.2f"|format(((m.test_f1 if m.test_f1 is defined else m.f1_macro) or 0) * 100) }}%</strong></td>
+              <td>{{ "%.2f"|format(((m.test_accuracy if m.test_accuracy is defined else m.accuracy) or 0) * 100) }}%</td>
+              <td>{{ "%.2f"|format(((m.test_balanced_accuracy if m.test_balanced_accuracy is defined else m.balanced_accuracy) or 0) * 100) }}%</td>
+              <td>{{ "%.2f"|format(((m.test_auc if m.test_auc is defined else m.auc) or 0) * 100) }}%</td>
+              <td>
+                {% if name == best_name %}
+                <span class="badge badge-low" style="background:#fee2e2; color:var(--primary);">TỐT NHẤT</span>
+                {% elif loop.index == 2 %}
+                <span class="badge badge-medium">Á QUÂN</span>
+                {% elif loop.index == 3 %}
+                <span class="badge badge-medium">ỔN ĐỊNH</span>
+                {% else %}
+                <span class="badge badge-high">BASELINE</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="max-width:860px; margin: 28px auto 0;" class="visuals-card spotlight-card" data-reveal="scale">
+        <img class="eda-zoom-img" src="/visuals/03_model_comparison.png" alt="Biểu đồ so sánh 4 mô hình trên tập Test" onclick="openImageLightbox(this.src, 'So sánh hiệu suất cả 4 mô hình trên tập Test (OULAD)')">
+        <div class="visuals-caption">Đối sánh trực tiếp F1 Macro, Balanced Accuracy, Accuracy và AUC-ROC của cả 4 mô hình (bấm để phóng to)</div>
+      </div>
 
       <div class="concept-box" style="margin-top:24px;">
         <div class="concept-box-title">Tại sao F1-Score (Macro) là chỉ số quyết định lựa chọn mô hình?</div>
         <p class="concept-box-desc">
           Tập dữ liệu gốc OULAD bị mất cân bằng lớp cực kỳ nghiêm trọng (ví dụ: nhóm sinh viên rủi ro Cao chỉ chiếm
-          1.9%). Nếu chỉ sử dụng độ chính xác toàn cục (Accuracy), mô hình chỉ cần dự báo tất cả là "Very High Risk"
-          hoặc "Low Risk" cũng có thể đạt độ chính xác >85% nhưng hoàn toàn vô dụng trên thực tế. Chỉ số
-          <strong>F1-Macro</strong> tính trung bình cộng F1-Score của cả 4 lớp riêng biệt, đảm bảo mô hình nhận diện tốt
+          1.9%). Nếu chỉ sử dụng độ chính xác toàn cục (Accuracy), mô hình thiên lệch lớp đa số vẫn đạt điểm cao nhưng bỏ sót nhóm thiểu số.
+          Chỉ số <strong>F1-Macro</strong> tính trung bình cộng F1-Score của cả 4 lớp riêng biệt, đảm bảo mô hình nhận diện tốt
           cả những nhóm thiểu số như rủi ro Cao.
         </p>
       </div>
@@ -577,7 +584,7 @@
 </section>
 
 <!-- ── PHẦN 4: KỸ THUẬT CÂN BẰNG LỚP ────────────────────────── -->
-<section class="section" style="background:#f8fafc; padding: 64px 0;">
+<section class="section" style="background:#f8fafc; padding: var(--section-py) 0;">
   <div class="container">
     <div class="prose-section">
       <span class="section-label">Xử Lý Dữ Liệu</span>
@@ -602,70 +609,57 @@
   </div>
 </section>
 
-<!-- ── PHẦN 5: ĐÁNH GIÁ CHI TIẾT LIGHTGBM ────────────────────── -->
-<section class="section" id="features" style="background:white; padding: 64px 0;">
+<!-- ── PHẦN 5: ĐÁNH GIÁ CHI TIẾT MÔ HÌNH TỐT NHẤT ───────────── -->
+<section class="section" id="features" style="background:white; padding: var(--section-py) 0;">
   <div class="container">
     <div class="prose-section">
+      {% set best_stats = models_map[best_name] %}
+      {% set best_report = best_stats.test_report if best_stats.test_report is defined else None %}
       <span class="section-label">Đánh Giá Chi Tiết</span>
-      <h2 class="section-h2">Báo Cáo Đánh Giá Chi Tiết Mô Hình LightGBM</h2>
+      <h2 class="section-h2">Báo Cáo Chi Tiết Mô Hình Tốt Nhất: {{ best_name }}</h2>
       <p class="prose-body">
-        Dưới đây là bảng phân tích chi tiết (Classification Report) của thuật toán LightGBM trên tập kiểm thử độc lập
-        cho từng nhóm rủi ro cụ thể:
+        Dưới đây là bảng phân tích chi tiết (Classification Report) của mô hình chiến thắng <strong>{{ best_name }}</strong>
+        (được chọn tự động từ bảng đối sánh ở trên) trên tập kiểm thử độc lập:
       </p>
 
+      {% if best_report %}
       <table class="model-table">
         <thead>
           <tr>
             <th>Tầng Rủi Ro</th>
-            <th>Độ Chính Xác Dự Báo (Precision)</th>
-            <th>Tỷ Lệ Nhận Diện Đúng (Recall)</th>
+            <th>Precision</th>
+            <th>Recall</th>
             <th>F1-Score</th>
-            <th>Số lượng mẫu test (Support)</th>
+            <th>Số mẫu test (Support)</th>
           </tr>
         </thead>
         <tbody>
+          {% set cls_meta = [('Low', 'Rủi ro Thấp (Low)', ''), ('Medium', 'Rủi ro Trung bình (Medium)', ''), ('High', 'Rủi ro Cao (High)', 'color:var(--orange);'), ('Very High', 'Nguy cấp (Very High)', 'color:var(--red);')] %}
+          {% for key, label_vn, style_txt in cls_meta %}
+          {% set cr = best_report[key] %}
           <tr>
-            <td><strong>Rủi ro Thấp (Low)</strong></td>
-            <td>95%</td>
-            <td>99%</td>
-            <td>97%</td>
-            <td>2,145</td>
+            <td><strong style="{{ style_txt }}">{{ label_vn }}</strong></td>
+            <td>{{ "%.1f"|format(cr.precision * 100) }}%</td>
+            <td>{{ "%.1f"|format(cr.recall * 100) }}%</td>
+            <td><strong>{{ "%.1f"|format(cr.f1 * 100) }}%</strong></td>
+            <td>{{ "{:,}".format(cr.support) }}</td>
           </tr>
-          <tr>
-            <td><strong>Rủi ro Trung bình (Medium)</strong></td>
-            <td>80%</td>
-            <td>90%</td>
-            <td>85%</td>
-            <td>810</td>
-          </tr>
-          <tr style="background: rgba(234, 88, 12, 0.02);">
-            <td><strong style="color:var(--orange);">Rủi ro Cao (High)</strong></td>
-            <td>61%</td>
-            <td>66%</td>
-            <td>63%</td>
-            <td>122</td>
-          </tr>
-          <tr style="background: rgba(220, 38, 38, 0.02);">
-            <td><strong style="color:var(--red);">Nguy cấp (Very High)</strong></td>
-            <td>96%</td>
-            <td>90%</td>
-            <td>93%</td>
-            <td>3,442</td>
-          </tr>
+          {% endfor %}
         </tbody>
       </table>
+      {% endif %}
 
       <div class="visuals-layout">
         <!-- Confusion Matrix -->
-        <div class="visuals-card">
-          <img src="/visuals/03_confusion_matrix_best.png" alt="Confusion Matrix — LightGBM">
-          <div class="visuals-caption">Ma trận nhầm lẫn — Mô hình LightGBM tối ưu</div>
+        <div class="visuals-card spotlight-card" data-reveal="scale">
+          <img class="eda-zoom-img" src="/visuals/03_confusion_matrix_best.png" alt="Confusion Matrix — LightGBM" onclick="openImageLightbox(this.src, 'Ma trận nhầm lẫn — Mô hình LightGBM tối ưu')">
+          <div class="visuals-caption">Ma trận nhầm lẫn — Mô hình LightGBM tối ưu (bấm để phóng to)</div>
         </div>
 
         <!-- ROC Curve -->
-        <div class="visuals-card">
-          <img src="/visuals/03_roc_curve_ovr.png" alt="ROC Curve OvR">
-          <div class="visuals-caption">Đường cong ROC đa lớp (One-vs-Rest)</div>
+        <div class="visuals-card spotlight-card" data-reveal="scale" style="--reveal-delay: 100ms;">
+          <img class="eda-zoom-img" src="/visuals/03_roc_curve_ovr.png" alt="ROC Curve OvR" onclick="openImageLightbox(this.src, 'Đường cong ROC đa lớp (One-vs-Rest)')">
+          <div class="visuals-caption">Đường cong ROC đa lớp (One-vs-Rest) (bấm để phóng to)</div>
         </div>
       </div>
 
@@ -693,9 +687,9 @@
         mức độ đóng góp của từng hành vi học tập.
       </p>
 
-      <div style="max-width:760px; margin: 32px auto;" class="visuals-card">
-        <img src="/visuals/03_feature_importance_best.png" alt="Feature Importance">
-        <div class="visuals-caption">Biểu đồ tầm quan trọng đặc trưng LightGBM</div>
+      <div style="max-width:760px; margin: 32px auto;" class="visuals-card spotlight-card" data-reveal="scale">
+        <img class="eda-zoom-img" src="/visuals/03_feature_importance_best.png" alt="Feature Importance" onclick="openImageLightbox(this.src, 'Biểu đồ tầm quan trọng đặc trưng LightGBM')">
+        <div class="visuals-caption">Biểu đồ tầm quan trọng đặc trưng LightGBM (bấm để phóng to)</div>
       </div>
 
       <p class="prose-body">
@@ -715,15 +709,122 @@
   </div>
 </section>
 
-<!-- ── THANK YOU BANNER ─────────────────────────────────── -->
-<section class="section" style="background:white; padding: 64px 0;">
+<!-- ── PHẦN 7: PHÂN TÍCH ĐA BỘ DỮ LIỆU (MASTER DATAMART 34,253 MẪU) ── -->
+<section class="section" id="multidataset" style="background:white; padding: var(--section-py) 0; border-top: 1px solid var(--border);">
   <div class="container">
-    <div class="thankyou-card"
+    <div class="prose-section">
+      <div class="prose-header" data-reveal>
+        <span class="section-label">Mở Rộng Đa Miền (Master DataMart)</span>
+        <h2 class="section-h2">So Sánh 3 Bộ Dữ Liệu Giáo Dục (34,253 Mẫu)</h2>
+        <p class="prose-body">
+          Toàn bộ dữ liệu <strong>OULAD</strong> (28,785 SV E-learning), <strong>UCI Dropout</strong> (4,424 SV Đại học tín chỉ), và <strong>UCI Student Performance</strong> (1,044 học sinh phổ thông) đã được chuẩn hóa về chung schema 22 cột. Chọn từng tab bên dưới để xem biểu đồ phân tích và bấm vào ảnh để phóng to.
+        </p>
+      </div>
+
+      <div class="eda-tabs" role="tablist" aria-label="Biểu đồ so sánh 3 bộ dữ liệu" data-reveal>
+        <button type="button" class="eda-tab active" role="tab" aria-selected="true" onclick="switchEdaTab('eda1', this)">Tổng quan &amp; Rủi ro</button>
+        <button type="button" class="eda-tab" role="tab" aria-selected="false" onclick="switchEdaTab('eda2', this)">GPA &amp; CPA</button>
+        <button type="button" class="eda-tab" role="tab" aria-selected="false" onclick="switchEdaTab('eda3', this)">Tín chỉ &amp; Rớt môn</button>
+        <button type="button" class="eda-tab" role="tab" aria-selected="false" onclick="switchEdaTab('eda4', this)">Ma trận tương quan</button>
+        <button type="button" class="eda-tab" role="tab" aria-selected="false" onclick="switchEdaTab('eda5', this)">Yếu tố từng miền</button>
+      </div>
+
+      <div class="visuals-card spotlight-card" data-reveal="scale">
+        <div id="eda1" class="eda-panel active">
+          <img class="eda-zoom-img" src="/visuals/eda_01_multidataset_overview_and_risk.png" alt="Quy mô và phân phối 4 mức rủi ro của 3 bộ dữ liệu" onclick="openImageLightbox(this.src, 'Quy mô mẫu và tỷ lệ 4 mức rủi ro trên OULAD, UCI Dropout, UCI Perf')">
+          <div class="visuals-caption">OULAD chiếm 84% với tỷ lệ Very High 53.2%; UCI Dropout cân bằng hơn (Low 49.9%); UCI Perf phân bố đều 4 tầng.</div>
+        </div>
+        <div id="eda2" class="eda-panel">
+          <img class="eda-zoom-img" src="/visuals/eda_02_multidataset_academic_performance.png" alt="Phân phối GPA và CPA hệ 4 theo mức rủi ro" onclick="openImageLightbox(this.src, 'Phân phối điểm GPA học kỳ và CPA tích lũy (thang 4 chuẩn hóa)')">
+          <div class="visuals-caption">Điểm GPA/CPA sau Piecewise Alignment giảm tuyến tính nhất quán qua từng tầng rủi ro (3.28 → 1.61).</div>
+        </div>
+        <div id="eda3" class="eda-panel">
+          <img class="eda-zoom-img" src="/visuals/eda_03_multidataset_credit_and_failure.png" alt="Tỷ lệ hoàn thành tín chỉ và số môn từng rớt" onclick="openImageLightbox(this.src, 'Tỷ lệ hoàn thành tín chỉ và số môn từng trượt theo mức rủi ro')">
+          <div class="visuals-caption">Nhóm Very High có tỷ lệ hoàn thành tín chỉ trung bình chỉ đạt 2.1%, đối lập hoàn toàn với nhóm Low (98.2%).</div>
+        </div>
+        <div id="eda4" class="eda-panel">
+          <img class="eda-zoom-img" src="/visuals/eda_04_multidataset_correlation_matrix.png" alt="Ma trận tương quan các đặc trưng chuẩn hóa" onclick="openImageLightbox(this.src, 'Ma trận tương quan đa biến với nhãn rủi ro mục tiêu')">
+          <div class="visuals-caption">Tỷ lệ đậu tín chỉ (r = -0.89), GPA (r = -0.76) và tín chỉ nợ (r = +0.68) có tương quan mạnh nhất với rủi ro.</div>
+        </div>
+        <div id="eda5" class="eda-panel">
+          <img class="eda-zoom-img" src="/visuals/eda_05_multidataset_domain_drivers.png" alt="So sánh nhân tố rủi ro đặc thù của từng môi trường" onclick="openImageLightbox(this.src, 'Nhân tố rủi ro đặc thù: Clicks LMS (OULAD), Nợ học phí (UCI Dropout), Môn trượt (UCI Perf)')">
+          <div class="visuals-caption">Clicks LMS giảm 5 lần ở nhóm Very High (OULAD); nợ học phí tăng vọt lên 32.16% (UCI Dropout).</div>
+        </div>
+      </div>
+
+      {% if benchmark %}
+      <div style="margin-top: 56px;" data-reveal>
+        <div class="prose-header" style="margin-bottom: 24px;">
+          <span class="section-label">Thực Nghiệm OOD &amp; Đa Miền</span>
+          <h2 class="section-h2">So Sánh 4 Mô Hình × 3 Bộ Dữ Liệu (In-Domain &amp; Zero-Shot OOD)</h2>
+          <p class="prose-body">
+            Thay vì chỉ đánh giá 1 mô hình trên 1 nguồn dữ liệu, hệ thống đối sánh toàn bộ 4 thuật toán theo cả 2 kịch bản:
+            <strong>(1) In-Domain</strong> trên từng tập dữ liệu độc lập, và <strong>(2) Zero-Shot OOD</strong> (huấn luyện trên OULAD, kiểm thử mù sang UCI Dropout &amp; UCI Perf bằng 12 đặc trưng bất biến).
+          </p>
+        </div>
+
+        <h3 style="font-size: var(--text-xl); margin-bottom: 12px; color: var(--secondary);">A. Macro F1 In-Domain theo từng nguồn dữ liệu</h3>
+        <div style="overflow-x:auto;">
+          <table class="model-table">
+            <thead>
+              <tr>
+                <th>Mô hình</th>
+                <th>OULAD (F1 Macro)</th>
+                <th>UCI Dropout (F1 Macro)</th>
+                <th>UCI Perf (F1 Macro)</th>
+                <th>OOD: OULAD → UCI Dropout</th>
+                <th>OOD: OULAD → UCI Perf</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for mname in ['LightGBM', 'XGBoost', 'Random Forest', 'Logistic Regression'] %}
+              <tr {% if mname == benchmark.best_ood_model %}style="background: rgba(200, 16, 46, 0.035);"{% endif %}>
+                <td><strong>{{ mname }}</strong>{% if mname == benchmark.best_ood_model %} <span class="badge badge-low" style="background:#fee2e2; color:var(--primary); margin-left:6px;">OOD BEST</span>{% endif %}</td>
+                <td>{{ "%.2f"|format(benchmark.in_domain.OULAD[mname].f1_macro * 100) }}%</td>
+                <td>{{ "%.2f"|format(benchmark.in_domain.UCI_Dropout[mname].f1_macro * 100) }}%</td>
+                <td>{{ "%.2f"|format(benchmark.in_domain.UCI_Perf[mname].f1_macro * 100) }}%</td>
+                <td>{{ "%.2f"|format(benchmark.ood.OULAD_to_UCI_Dropout[mname].f1_macro * 100) }}% <span style="color:var(--text-muted); font-size:0.8125rem;">(Δ {{ "%+.2f"|format(benchmark.transfer_gaps[mname].gap_uci_dropout_f1 * 100) }}%)</span></td>
+                <td>{{ "%.2f"|format(benchmark.ood.OULAD_to_UCI_Perf[mname].f1_macro * 100) }}% <span style="color:var(--text-muted); font-size:0.8125rem;">(Δ {{ "%+.2f"|format(benchmark.transfer_gaps[mname].gap_uci_perf_f1 * 100) }}%)</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="visuals-layout" style="margin-top: 24px;">
+          <div class="visuals-card spotlight-card" data-reveal="scale">
+            <img class="eda-zoom-img" src="/visuals/04_multidataset_model_comparison.png" alt="So sánh In-Domain 4 mô hình trên 3 bộ dữ liệu" onclick="openImageLightbox(this.src, 'So sánh In-Domain Macro F1: 4 mô hình × 3 bộ dữ liệu')">
+            <div class="visuals-caption">In-Domain Macro F1: 4 mô hình × 3 bộ dữ liệu (bấm để phóng to)</div>
+          </div>
+          <div class="visuals-card spotlight-card" data-reveal="scale" style="--reveal-delay: 100ms;">
+            <img class="eda-zoom-img" src="/visuals/04_ood_transfer_gap.png" alt="Khoảng cách chuyển miền Zero-Shot OOD" onclick="openImageLightbox(this.src, 'Zero-Shot OOD Transfer Gap: Train OULAD → Blind Test UCI')">
+            <div class="visuals-caption">Zero-Shot OOD Transfer Gap: Train OULAD → Blind Test UCI (bấm để phóng to)</div>
+          </div>
+        </div>
+
+        <div class="concept-box" style="margin-top: 24px;">
+          <div class="concept-box-title">Ghi chú khoa học về kết quả In-Domain vs. Zero-Shot OOD</div>
+          <p class="concept-box-desc">
+            • Trên <strong>OULAD_datamart</strong> và <strong>UCI_Perf</strong>, nhãn rủi ro 4 mức được ánh xạ trực tiếp từ <code>gpa_current_semester</code> / <code>credit_completion_ratio</code> trong ETL nên F1 In-Domain đạt gần <strong>100%</strong> (<em>target-construction leakage</em>).<br>
+            • Trên <strong>UCI_Dropout</strong> (nhãn thật <em>Graduate / Enrolled / Dropout</em>), <strong>Logistic Regression</strong> lại dẫn đầu F1 Macro (<strong>67.35%</strong>) và đạt điểm cao nhất khi kiểm thử mù OOD sang UCI_Dropout (<strong>34.18%</strong>, khoảng cách chuyển miền Δ nhỏ nhất).<br>
+            • Điều này chứng minh không có mô hình đơn lẻ nào "thắng tuyệt đối mọi miền" — việc đối sánh đầy đủ cả 4 thuật toán là bắt buộc.
+          </p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ── THANK YOU BANNER ─────────────────────────────────── -->
+<section class="section" style="background:#f8fafc; padding: var(--section-py) 0;">
+  <div class="container">
+    <div class="thankyou-card spotlight-card" data-reveal="scale"
       style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%); color: var(--text-dim); border: 1px solid rgba(200, 16, 46, 0.1); border-radius: 12px; padding: 48px 32px; text-align: center; max-width: 960px; margin: 0 auto;">
-      <h2 style="font-size:2rem; font-weight:900; margin-bottom:18px; color:var(--primary);">Trí Tuệ Nhân Tạo Đồng Hành
+      <h2 style="font-size:var(--text-3xl); font-weight:800; margin-bottom:18px; color:var(--primary);">Trí Tuệ Nhân Tạo Đồng Hành
         Cùng Giáo Dục</h2>
       <p
-        style="font-size:1.05rem; line-height:1.8; max-width:760px; margin:0 auto; font-weight:500; color:var(--text-dim);">
+        style="font-size:var(--text-lg); line-height:1.7; max-width:740px; margin:0 auto; font-weight:400; color:var(--text-dim);">
         RiskSight không chỉ dừng lại ở những con số phần trăm chính xác. Sứ mệnh của chúng tôi là minh bạch hóa các
         thuật toán học máy phức tạp, đưa dữ liệu học tập trở thành những thông tin hữu ích và trực quan giúp giáo viên
         dễ dàng thấu hiểu và nâng đỡ từng sinh viên của mình.
@@ -732,4 +833,20 @@
   </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function switchEdaTab(panelId, btn) {
+    document.querySelectorAll('.eda-tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    document.querySelectorAll('.eda-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    const panel = document.getElementById(panelId);
+    if (panel) panel.classList.add('active');
+  }
+</script>
 {% endblock %}

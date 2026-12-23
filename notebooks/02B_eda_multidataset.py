@@ -20,10 +20,7 @@ os.makedirs(visuals_dir, exist_ok=True)
 
 # Styling palette
 sns.set_theme(style='whitegrid', font='Segoe UI')
-risk_palette = {
-    0: '#2E7D32', 1: '#F9A825', 2: '#EF6C00', 3: '#C62828',
-    '0': '#2E7D32', '1': '#F9A825', '2': '#EF6C00', '3': '#C62828'
-}
+risk_palette = {0: '#2E7D32', 1: '#F9A825', 2: '#EF6C00', 3: '#C62828'}
 risk_labels = ['Low (0)', 'Medium (1)', 'High (2)', 'Very High (3)']
 source_colors = {'OULAD': '#1F77B4', 'UCI_Dropout': '#FF7F0E', 'UCI_Perf': '#2CA02C'}
 
@@ -63,9 +60,7 @@ print("\nTABLE 2: ACADEMIC METRICS BY RISK LEVEL ACROSS DATASETS")
 print(metrics_summary)
 print("-" * 80)
 
-# ==============================================================================
 # VISUALIZATION 1: DATASET OVERVIEW & RISK DISTRIBUTION COMPARISON
-# ==============================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
 
 counts = df['dataset_source'].value_counts()

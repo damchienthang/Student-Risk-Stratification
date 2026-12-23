@@ -4,10 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RiskSight Admin Dashboard — Quản trị rủi ro học tập sinh viên, theo dõi phân bổ và đối sánh đa mô hình.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8102e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='800' fill='white'%3ER%3C/text%3E%3C/svg%3E">
     <title>RiskSight — Admin Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/admin_style.css?v=20">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin_style.css?v=21">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
@@ -43,7 +45,13 @@
                     <span>Quản lý tài khoản</span>
                 </button>
             </nav>
-            <div class="sidebar-footer">
+            <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:6px;">
+                <a href="/" class="nav-item" style="text-decoration:none; color:var(--text-main);">
+                    <span>Về trang chủ</span>
+                </a>
+                <a href="/sandbox" class="nav-item" style="text-decoration:none; color:var(--text-main);">
+                    <span>Thử nghiệm dự đoán</span>
+                </a>
                 <a href="/api/v1/auth/logout" onclick="confirmLogout(event)"
                     class="nav-item logout-btn">
                     <span>Đăng xuất</span>
@@ -75,15 +83,11 @@
                 <section id="section-overview" class="content-section active">
                     <div style="display: flex; justify-content: left; margin-bottom: 12px;">
                         <div
-                            style="display: flex; align-items: center; gap: 8px; background: white; padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
-                            <label
-                                style="font-size: 0.85rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 1px; margin: 0;">Nguồn
-                                dữ liệu:</label>
-                            <select id="overviewSourceSelect" class="select-field" onchange="syncSource(this.value)"
-                                style="width: auto; font-size: 0.9rem; border: none; background: #f8fafc; font-weight: 600;">
-                                <option value="official">Sinh viên chính quy (OULAD)</option>
-                                <option value="guest">Khách dùng thử (Guest)</option>
-                            </select>
+                            style="display: flex; align-items: center; gap: 8px; background: white; padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+                            <span
+                                style="font-size: 0.8125rem; font-weight: 700; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.04em;">Nguồn dữ liệu:</span>
+                            <span style="font-size: 0.875rem; font-weight: 600; color: var(--primary);">Sinh viên chính quy (OULAD)</span>
+                            <select id="overviewSourceSelect" style="display:none;"><option value="official" selected>official</option></select>
                         </div>
                     </div>
                     <div class="stats-grid">
@@ -170,17 +174,8 @@
                         <div class="table-controls"
                             style="padding: 12px 16px; justify-content: space-between; align-items: flex-end;">
                             <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-                                <div style="display: flex; flex-direction: column; gap: 6px; min-width: 180px;">
-                                    <label
-                                        style="font-size: 0.75rem; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 1.5px;">Nguồn
-                                        dữ liệu</label>
-                                    <select id="sourceSelect" class="select-field" onchange="syncSource(this.value)"
-                                        style="width: 100%;">
-                                        <option value="official">Sinh viên chính quy (OULAD)</option>
-                                        <option value="guest">Khách dùng thử (Guest)</option>
-                                    </select>
-                                </div>
                                 <div style="display: none;">
+                                    <select id="sourceSelect"><option value="official" selected>official</option></select>
                                     <select id="moduleSelect" class="select-field">
                                         <option value="all">all</option>
                                     </select>
@@ -227,79 +222,140 @@
                 <section id="section-analytics" class="content-section">
                     <div class="card" style="margin-bottom: 24px;">
                         <div class="card-header" style="border-bottom: 1px solid var(--border); padding-bottom: 20px;">
-                            <span class="card-title">Phân Tích Dữ Liệu Học Thuật & Trực Quan Hóa Mô Hình AI</span>
-                            <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 5px; font-weight: 500;">
-                                Báo cáo chi tiết cấu trúc phân phối rủi ro, tương tác hệ thống (VLE), và hiệu năng phân
-                                lớp của mô hình LightGBM tối ưu.
+                            <span class="card-title">Phân Tích Đa Bộ Dữ Liệu &amp; Đối Sánh 4 Mô Hình AI</span>
+                            <p style="font-size: 0.875rem; color: var(--text-light); margin-top: 6px; font-weight: 500;">
+                                Kết quả đối sánh động trên OULAD (mô hình dẫn đầu Val F1: <strong style="color:var(--primary);">{{ metrics_summary.best_model }}</strong>) và Master DataMart 3 nguồn (34,253 mẫu).
                             </p>
                         </div>
                         <div class="card-body" style="padding: 16px 20px;">
+                            <div style="overflow-x:auto; margin-bottom: 24px;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Hạng</th>
+                                            <th>Mô hình</th>
+                                            <th>Val F1 Macro</th>
+                                            <th>Test F1 Macro</th>
+                                            <th>Test Accuracy</th>
+                                            <th>Test Bal. Acc</th>
+                                            <th>Test AUC-ROC</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for name in metrics_summary.ranking %}
+                                        {% set m = metrics_summary.models[name] %}
+                                        <tr {% if name == metrics_summary.best_model %}style="background:rgba(200,16,46,0.04);"{% endif %}>
+                                            <td><strong>#{{ loop.index }}</strong></td>
+                                            <td><strong>{{ name }}</strong>{% if name == metrics_summary.best_model %} <span class="badge" style="background:#fee2e2; color:var(--primary); margin-left:6px;">BEST</span>{% endif %}</td>
+                                            <td>{{ "%.2f"|format((m.f1_macro or 0) * 100) }}%</td>
+                                            <td><strong>{{ "%.2f"|format(((m.test_f1 if m.test_f1 is defined else m.f1_macro) or 0) * 100) }}%</strong></td>
+                                            <td>{{ "%.2f"|format(((m.test_accuracy if m.test_accuracy is defined else m.accuracy) or 0) * 100) }}%</td>
+                                            <td>{{ "%.2f"|format(((m.test_balanced_accuracy if m.test_balanced_accuracy is defined else m.balanced_accuracy) or 0) * 100) }}%</td>
+                                            <td>{{ "%.2f"|format(((m.test_auc if m.test_auc is defined else m.auc) or 0) * 100) }}%</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
                             <div class="analytics-grid">
 
                                 <!-- Card 1 -->
                                 <div class="analytics-card"
-                                    style="border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
-                                    <img src="/visuals/01_class_distribution.png"
-                                        onclick="openModal(this.src, 'Phân phối các mức độ rủi ro')"
-                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto;">
+                                    style="border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
+                                    <img src="/visuals/eda_01_multidataset_overview_and_risk.png"
+                                        onclick="openModal(this.src, 'Quy mô & phân phối 4 mức rủi ro trên 3 bộ dữ liệu')"
+                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto; cursor: zoom-in;">
                                     <p
-                                        style="margin-top:15px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.9rem;">
-                                        Phân phối các mức độ rủi ro</p>
+                                        style="margin-top:12px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.875rem;">
+                                        Quy mô &amp; phân phối rủi ro (3 nguồn)</p>
                                 </div>
 
                                 <!-- Card 2 -->
                                 <div class="analytics-card"
-                                    style="border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
-                                    <img src="/visuals/02_04_vle_features.png"
-                                        onclick="openModal(this.src, 'Tương tác hệ thống (VLE) theo nhóm rủi ro')"
-                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto;">
+                                    style="border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
+                                    <img src="/visuals/eda_02_multidataset_academic_performance.png"
+                                        onclick="openModal(this.src, 'Phân phối điểm GPA & CPA theo 4 mức rủi ro')"
+                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto; cursor: zoom-in;">
                                     <p
-                                        style="margin-top:15px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.9rem;">
-                                        Tương tác hệ thống (VLE)</p>
+                                        style="margin-top:12px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.875rem;">
+                                        Phân phối GPA &amp; CPA (Thang 4)</p>
                                 </div>
 
                                 <!-- Card 3 -->
                                 <div class="analytics-card"
-                                    style="border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
-                                    <img src="/visuals/02_05_assessment_features.png"
-                                        onclick="openModal(this.src, 'Kết quả kiểm tra theo nhóm rủi ro')"
-                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto;">
+                                    style="border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
+                                    <img src="/visuals/eda_03_multidataset_credit_and_failure.png"
+                                        onclick="openModal(this.src, 'Tỷ lệ hoàn thành tín chỉ & số môn rớt')"
+                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto; cursor: zoom-in;">
                                     <p
-                                        style="margin-top:15px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.9rem;">
-                                        Kết quả kiểm tra & đánh giá</p>
+                                        style="margin-top:12px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.875rem;">
+                                        Tỷ lệ đậu tín chỉ &amp; môn rớt</p>
                                 </div>
 
                                 <!-- Card 4 -->
                                 <div class="analytics-card"
-                                    style="border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
-                                    <img src="/visuals/03_feature_importance_best.png"
-                                        onclick="openModal(this.src, 'Top đặc trưng quan trọng nhất')"
-                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto;">
+                                    style="border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
+                                    <img src="/visuals/eda_04_multidataset_correlation_matrix.png"
+                                        onclick="openModal(this.src, 'Ma trận tương quan đặc trưng DataMart')"
+                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto; cursor: zoom-in;">
                                     <p
-                                        style="margin-top:15px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.9rem;">
-                                        Các yếu tố quan trọng hàng đầu</p>
+                                        style="margin-top:12px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.875rem;">
+                                        Ma trận tương quan DataMart</p>
                                 </div>
 
                                 <!-- Card 5 -->
                                 <div class="analytics-card"
-                                    style="border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
-                                    <img src="/visuals/03_confusion_matrix_best.png"
-                                        onclick="openModal(this.src, 'Ma trận nhầm lẫn (Confusion Matrix)')"
-                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto;">
+                                    style="border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
+                                    <img src="/visuals/eda_05_multidataset_domain_drivers.png"
+                                        onclick="openModal(this.src, 'Nhân tố rủi ro đặc thù từng môi trường')"
+                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto; cursor: zoom-in;">
                                     <p
-                                        style="margin-top:15px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.9rem;">
-                                        Ma trận nhầm lẫn LightGBM</p>
+                                        style="margin-top:12px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.875rem;">
+                                        Nhân tố rủi ro theo từng miền</p>
                                 </div>
 
                                 <!-- Card 6 -->
                                 <div class="analytics-card"
-                                    style="border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
-                                    <img src="/visuals/02_07_correlation.png"
-                                        onclick="openModal(this.src, 'Ma trận tương quan giữa các đặc trưng')"
-                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto;">
+                                    style="border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
+                                    <img src="/visuals/03_confusion_matrix_best.png"
+                                        onclick="openModal(this.src, 'Ma trận nhầm lẫn ({{ metrics_summary.best_model }})')"
+                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto; cursor: zoom-in;">
                                     <p
-                                        style="margin-top:15px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.9rem;">
-                                        Ma trận tương quan đặc trưng</p>
+                                        style="margin-top:12px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.875rem;">
+                                        Ma trận nhầm lẫn ({{ metrics_summary.best_model }})</p>
+                                </div>
+
+                                <!-- Card 7 -->
+                                <div class="analytics-card"
+                                    style="border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
+                                    <img src="/visuals/03_model_comparison.png"
+                                        onclick="openModal(this.src, 'So sánh 4 mô hình trên tập Test (OULAD)')"
+                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto; cursor: zoom-in;">
+                                    <p
+                                        style="margin-top:12px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.875rem;">
+                                        So sánh 4 mô hình (OULAD Test)</p>
+                                </div>
+
+                                <!-- Card 8 -->
+                                <div class="analytics-card"
+                                    style="border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
+                                    <img src="/visuals/04_multidataset_model_comparison.png"
+                                        onclick="openModal(this.src, 'In-Domain Macro F1: 4 mô hình × 3 bộ dữ liệu')"
+                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto; cursor: zoom-in;">
+                                    <p
+                                        style="margin-top:12px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.875rem;">
+                                        4 mô hình × 3 bộ dữ liệu (DataMart)</p>
+                                </div>
+
+                                <!-- Card 9 -->
+                                <div class="analytics-card"
+                                    style="border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-sm); background: #F8FAFC; transition: all 0.25s; box-shadow: 0 4px 6px rgba(0,0,0,0.01);">
+                                    <img src="/visuals/04_ood_transfer_gap.png"
+                                        onclick="openModal(this.src, 'Đánh giá Zero-Shot OOD (Train OULAD → Test UCI)')"
+                                        style="border-radius: var(--radius-sm); border: 1px solid var(--border); width: 100%; height: auto; cursor: zoom-in;">
+                                    <p
+                                        style="margin-top:12px; font-weight:700; text-align:center; color: var(--text-main); font-size: 0.875rem;">
+                                        Zero-Shot OOD Transfer Gap</p>
                                 </div>
 
                             </div>
@@ -381,7 +437,7 @@
             <div style="display:flex; gap:10px; margin-top:16px;">
                 <button id="emailSendBtn" onclick="submitSendEmail()"
                     style="flex:1; padding:10px; background:var(--primary); color:white; border:none; border-radius:var(--radius-sm); font-weight:800; cursor:pointer; font-size:0.95rem; transition:all 0.2s;"
-                    onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                   >
                     Gửi Ngay
                 </button>
                 <button onclick="closeEmailModal()"
@@ -396,7 +452,7 @@
 
     <script>
         const RISK_LABELS_VI = { Low: 'Rủi ro thấp', Medium: 'Trung bình', High: 'Rủi ro cao', 'Very High': 'Nguy cấp' };
-        const COLORS = { Low: '#64748b', Medium: '#94a3b8', High: '#fca5a5', 'Very High': '#991b1b' };
+        const COLORS = { Low: '#16a34a', Medium: '#d97706', High: '#ea580c', 'Very High': '#dc2626' };
 
         function showSection(id, el) {
             window.location.hash = id;
@@ -434,14 +490,12 @@
                         document.getElementById('statRiskRate').textContent = (highCount / total * 100).toFixed(1) + '%';
                         updatePieChart(d.risk_distribution);
                     }
-                    // Render bar charts if risk_tier_stats available
-                    if (d.risk_tier_stats) {
+                    if (d.risk_tier_stats && d.risk_tier_stats.length === 4) {
                         const scoreData = d.risk_tier_stats.map(t => parseFloat((t.avg_score || 0).toFixed(1)));
                         const clicksData = d.risk_tier_stats.map(t => Math.round(t.avg_clicks || 0));
                         renderRiskBarCharts(scoreData, clicksData);
                     } else {
-                        // Fallback: estimated values based on typical OULAD distribution
-                        renderRiskBarCharts([79.2, 61.4, 43.5, 24.8], [1820, 980, 430, 185]);
+                        renderRiskBarCharts([0, 0, 0, 0], [0, 0, 0, 0]);
                     }
                 }
                 if (d.top_at_risk) {
@@ -454,7 +508,7 @@
                             </div>
                             <div class="urgent-score" style="margin-right: 12px;">
                                 <span class="score-val" style="font-size: 1.1rem;">${s.avg_score.toFixed(1)}</span>
-                                <span style="font-size: 0.6rem; font-weight: 700; color: var(--text-light); text-transform: uppercase;">Điểm trung bình</span>
+                                <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase;">Điểm trung bình</span>
                             </div>
                             <button class="btn btn-outline" style="padding: 8px 16px; font-size: 0.75rem; border-radius: var(--radius-sm);" onclick="quickView('${s.id_student}')">CHI TIẾT</button>
                         </div>
@@ -473,7 +527,7 @@
                     labels: ['Thấp', 'Trung bình', 'Cao', 'Nguy cấp'],
                     datasets: [{
                         data: data,
-                        backgroundColor: ['#64748b', '#94a3b8', '#fca5a5', '#991b1b'],
+                        backgroundColor: ['#16a34a', '#d97706', '#ea580c', '#dc2626'],
                         borderWidth: 0,
                         hoverOffset: 15
                     }]
@@ -491,7 +545,7 @@
 
         function renderRiskBarCharts(scoreData, clicksData) {
             const labels = ['Thấp', 'Trung bình', 'Cao', 'Nguy cấp'];
-            const colors = ['#64748b', '#94a3b8', '#fca5a5', '#991b1b'];
+            const colors = ['#16a34a', '#d97706', '#ea580c', '#dc2626'];
             const barOpts = (label, suffix) => ({
                 responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
@@ -626,7 +680,7 @@
                         else if (typeof val === 'number' && !Number.isInteger(val)) val = val.toFixed(2);
                         itemsHtml += `
                             <div style="padding: 10px; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px solid var(--border);">
-                                <span style="display: block; font-size: 0.65rem; font-weight: 800; color: var(--text-light); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px;">${label}</span>
+                                <span style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px;">${label}</span>
                                 <span style="font-weight: 700; color: var(--text-main); font-size: 1rem;">${val ?? '—'}</span>
                             </div>
                         `;
@@ -649,28 +703,28 @@
                     const safeRec = encodeURIComponent(p.recommendation || 'Không có khuyến nghị cụ thể.');
                     actionsHtml = `
                         <button onclick="openEmailModal('${s.id_student}', decodeURIComponent('${safeRec}'), '${p.risk_label}')"
-                            style="padding: 8px 12px; background: #c92a2a; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                            style="padding: 8px 12px; background: #c92a2a; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;">
                             Gửi Email Cảnh Báo
                         </button>
-                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #e67700; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #e67700; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;">
                             Lên Lịch Tư Vấn
                         </button>
-                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #1864ab; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #1864ab; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;">
                             Theo Dõi Đặc Biệt
                         </button>
                     `;
                 } else if (p.risk_label === 'Medium' || p.risk_level === 1) {
                     actionsHtml = `
-                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #e67700; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #e67700; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;">
                             Gửi Nhắc Nhở
                         </button>
-                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #1864ab; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #1864ab; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;">
                             Gửi Tài Liệu Ôn Tập
                         </button>
                     `;
                 } else {
                     actionsHtml = `
-                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #2b8a3e; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                        <button onclick="showToast('Thông báo', 'Chức năng đang được cập nhật.', 'info')" style="padding: 8px 12px; background: #2b8a3e; color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.85rem; transition: all 0.2s;">
                             Gửi Lời Khen Ngợi
                         </button>
                     `;
@@ -684,7 +738,7 @@
                                 <p style="font-size:0.9rem; color:var(--text-muted); font-weight: 500;">Dữ liệu chi tiết được phân nhóm theo đặc trưng hệ thống</p>
                             </div>
                             <div style="text-align:right;">
-                                <div style="font-size: 0.7rem; font-weight: 800; color: var(--text-light); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;">PHÂN LOẠI RỦI RO</div>
+                                <div style="font-size: 0.75rem; font-weight: 800; color: var(--text-light); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;">PHÂN LOẠI RỦI RO</div>
                                 <span class="badge" style="background:${COLORS[p.risk_label]}; color:white; font-size:1.1rem; padding:8px 16px; font-weight: 900; border-radius: var(--radius-sm);">
                                     ${RISK_LABELS_VI[p.risk_label].toUpperCase()} (${p.confidence.toFixed(1)}%)
                                 </span>
@@ -844,7 +898,7 @@
         });
     </script>
     <div id="toast-container"></div>
-    <script src="/static/app.js?v=4"></script>
+    <script src="/static/app.js?v=6"></script>
 </body>
 
 </html>

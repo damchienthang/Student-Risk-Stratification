@@ -1,4 +1,5 @@
 # Implement business logic services (Auth, Predictor, Email warning, and Admin stats)
+import json
 import os
 import joblib
 import pandas as pd
@@ -13,6 +14,40 @@ logger = logging.getLogger(__name__)
 from src.core.config import settings
 
 SEARCH_DIRS = settings.MODEL_SEARCH_DIRS
+
+
+def _load_json_artifact(filename: str) -> Optional[Dict[str, Any]]:
+    """Đọc file JSON metadata (metrics, benchmark) từ các thư mục model ưu tiên."""
+    for directory in SEARCH_DIRS:
+        path = os.path.join(directory, filename)
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception as e:
+                logger.warning(f"Không thể đọc {path}: {e}")
+    return None
+
+
+def get_model_metrics_summary() -> Dict[str, Any]:
+    """Lấy metrics thực tế của cả 4 mô hình từ model_metrics.json (fallback về MODEL_METRICS)."""
+    data = _load_json_artifact("model_metrics.json")
+    if data and "models" in data:
+        return data
+    return {
+        "dataset": "OULAD",
+        "total_samples": 32593,
+        "num_features": 23,
+        "best_model": "LightGBM",
+        "best_model_key": "lightgbm",
+        "ranking": list(MODEL_METRICS.keys()),
+        "models": MODEL_METRICS,
+    }
+
+
+def get_multidataset_benchmark() -> Optional[Dict[str, Any]]:
+    """Lấy kết quả so sánh đa bộ dữ liệu & OOD từ multidataset_benchmark.json."""
+    return _load_json_artifact("multidataset_benchmark.json")
 
 # Nhãn các mức độ rủi ro
 RISK_LABELS: Dict[int, str] = {
@@ -151,8 +186,8 @@ class RiskPredictor:
             # Đưa vào DataFrame để giữ tên đặc trưng
             X = pd.DataFrame([input_values], columns=FEATURE_COLUMNS)
 
-            # Chuẩn hóa các đặc trưng
-            X_scaled = self.scaler.transform(X)
+            # Chuẩn hóa các đặc trưng (giữ nguyên tên cột để tránh cảnh báo sklearn)
+            X_scaled = pd.DataFrame(self.scaler.transform(X), columns=FEATURE_COLUMNS)
 
             # Thực hiện dự báo
             risk_level = int(self.model.predict(X_scaled)[0])
@@ -197,22 +232,174 @@ class RiskPredictor:
 
     def get_feature_info(self) -> Dict[str, Any]:
         """Cung cấp metadata của mô hình cho các endpoint API thông tin."""
+        summary = get_model_metrics_summary()
+        display_name = AVAILABLE_MODELS.get(self.model_name.lower(), self.model_name.upper())
+        model_stats = summary.get("models", {}).get(display_name, MODEL_METRICS.get(display_name, {}))
         return {
-            "model_name": self.model_name.upper(),
+            "model_name": display_name,
             "features": FEATURE_COLUMNS,
             "num_features": len(FEATURE_COLUMNS),
             "classes": list(RISK_LABELS.values()),
-            "metrics": MODEL_METRICS.get("LightGBM", {})
+            "metrics": model_stats,
         }
 
 
 # Mẫu thiết kế Singleton
 _predictor: Optional[RiskPredictor] = None
+_predictor_cache: Dict[str, RiskPredictor] = {}
+
+AVAILABLE_MODELS: Dict[str, str] = {
+    "lightgbm": "LightGBM",
+    "xgboost": "XGBoost",
+    "random_forest": "Random Forest",
+    "logistic_regression": "Logistic Regression",
+}
 
 
-def get_predictor() -> RiskPredictor:
-    """Truy cập thực thể RiskPredictor duy nhất (singleton)."""
+def get_best_model_key() -> str:
+    """Lấy key mô hình tốt nhất động từ model_metrics.json."""
+    summary = get_model_metrics_summary()
+    return str(summary.get("best_model_key", "lightgbm")).lower()
+
+
+def get_predictor(model_name: Optional[str] = None) -> RiskPredictor:
+    """Truy cập thực thể RiskPredictor theo tên mô hình (mặc định là mô hình tốt nhất)."""
     global _predictor
-    if _predictor is None:
-        _predictor = RiskPredictor()
-    return _predictor
+    best_key = get_best_model_key()
+    key = (model_name or best_key).lower().strip()
+    if key not in _predictor_cache:
+        _predictor_cache[key] = RiskPredictor(key)
+    if key == best_key:
+        _predictor = _predictor_cache[key]
+    return _predictor_cache[key]
+
+
+def predict_sandbox_all(student_data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Chạy dự đoán đồng thời trên cả 4 mô hình đã huấn luyện để đối chiếu."""
+    summary = get_model_metrics_summary()
+    all_metrics = summary.get("models", MODEL_METRICS)
+    ranking = summary.get("ranking", list(AVAILABLE_MODELS.values()))
+    name_to_key = {v: k for k, v in AVAILABLE_MODELS.items()}
+
+    ordered_keys = [name_to_key[n] for n in ranking if n in name_to_key]
+    for k in AVAILABLE_MODELS:
+        if k not in ordered_keys:
+            ordered_keys.append(k)
+
+    results: List[Dict[str, Any]] = []
+    for key in ordered_keys:
+        display_name = AVAILABLE_MODELS[key]
+        pred = get_predictor(key)
+        if not pred.is_loaded():
+            continue
+        res = pred.predict(student_data)
+        res["model_key"] = key
+        res["model_display"] = display_name
+        res["benchmark_metrics"] = all_metrics.get(display_name, MODEL_METRICS.get(display_name, {}))
+        results.append(res)
+    return results
+
+
+DATAMART_INVARIANT_COLUMNS: List[str] = [
+    "academic_year_order",
+    "admission_score_norm",
+    "priority_flag",
+    "credits_registered",
+    "credit_completion_ratio",
+    "cumulative_credit_debt",
+    "gpa_current_semester",
+    "cpa_cumulative_score",
+    "cpa_growth_delta",
+    "failed_courses_count",
+    "tuition_debt_flag",
+    "previous_academic_warnings",
+]
+
+_datamart_model_cache: Dict[str, Any] = {}
+
+
+def _load_datamart_artifact(dataset_mode: str, model_key: str) -> Optional[Dict[str, Any]]:
+    """Nạp mô hình DataMart cho chế độ uci_dropout | uci_perf | ood_from_oulad."""
+    prefix = "ood" if dataset_mode == "ood_from_oulad" else dataset_mode
+    cache_key = f"{prefix}_{model_key}"
+    if cache_key in _datamart_model_cache:
+        return _datamart_model_cache[cache_key]
+
+    filename = f"{cache_key}.pkl"
+    for directory in SEARCH_DIRS:
+        path = os.path.join(directory, filename)
+        if os.path.exists(path):
+            try:
+                obj = joblib.load(path)
+                if isinstance(obj, dict) and "model" in obj:
+                    bundle = obj
+                else:
+                    # ood_*.pkl stores the estimator directly with classes [0, 1, 2, 3]
+                    bundle = {
+                        "model": obj,
+                        "classes": [0, 1, 2, 3],
+                        "features": DATAMART_INVARIANT_COLUMNS,
+                    }
+                _datamart_model_cache[cache_key] = bundle
+                return bundle
+            except Exception as e:
+                logger.error(f"Lỗi nạp {path}: {e}")
+    return None
+
+
+def predict_datamart_all(dataset_mode: str, feature_dict: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Chạy suy luận đồng thời cả 4 mô hình trên chuẩn DataMart 12 đặc trưng."""
+    benchmark = get_multidataset_benchmark() or {}
+    if dataset_mode == "uci_dropout":
+        metrics_map = benchmark.get("in_domain", {}).get("UCI_Dropout", {})
+    elif dataset_mode == "uci_perf":
+        metrics_map = benchmark.get("in_domain", {}).get("UCI_Perf", {})
+    else:
+        metrics_map = benchmark.get("ood", {}).get("OULAD_to_UCI_Dropout", {})
+
+    X_df = pd.DataFrame(
+        [[feature_dict.get(col, 0) for col in DATAMART_INVARIANT_COLUMNS]],
+        columns=DATAMART_INVARIANT_COLUMNS,
+    )
+
+    results: List[Dict[str, Any]] = []
+    for key, display_name in AVAILABLE_MODELS.items():
+        bundle = _load_datamart_artifact(dataset_mode, key)
+        if not bundle:
+            continue
+        model = bundle["model"]
+        orig_classes = [int(c) for c in bundle["classes"]]
+        proba_raw = model.predict_proba(X_df)[0]
+
+        prob_by_class = {lbl: 0.0 for lbl in RISK_LABELS.values()}
+        for idx, cls_id in enumerate(orig_classes):
+            if cls_id in RISK_LABELS:
+                prob_by_class[RISK_LABELS[cls_id]] = round(float(proba_raw[idx]) * 100, 2)
+
+        pred_idx = int(proba_raw.argmax())
+        risk_level = orig_classes[pred_idx]
+        confidence = round(float(proba_raw[pred_idx]) * 100, 2)
+
+        m = metrics_map.get(display_name, {})
+        results.append({
+            "risk_level": risk_level,
+            "risk_label": RISK_LABELS[risk_level],
+            "confidence": confidence,
+            "probabilities": prob_by_class,
+            "recommendation": RECOMMENDATIONS[risk_level],
+            "model_used": display_name,
+            "model_key": key,
+            "model_display": display_name,
+            "risk_color": RISK_COLORS[risk_level],
+            "present_classes": orig_classes,
+            "benchmark_metrics": {
+                "f1_macro": m.get("f1_macro"),
+                "accuracy": m.get("accuracy"),
+                "balanced_accuracy": m.get("balanced_accuracy"),
+                "auc": m.get("auc"),
+            },
+        })
+
+    # Rank descending by dataset benchmark F1 Macro (so "best" is truly dataset-specific!)
+    results.sort(key=lambda r: float((r["benchmark_metrics"] or {}).get("f1_macro") or 0), reverse=True)
+    return results

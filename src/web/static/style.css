@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════
    RiskSight — Global Design System
-   Fonts : Inter (body / UI) · Outfit (display / numbers)
-   Base  : 16px — clean modular scale
+   Fonts : Inter (body / UI) · Be Vietnam Pro (display / numbers)
+   Base  : 15px — crisp native Vietnamese rendering
    ═══════════════════════════════════════════════════════ */
 
 /* ── RESET ──────────────────────────────────────────────── */
@@ -48,81 +48,92 @@
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.06);
   --shadow-red: 0 8px 24px rgba(153, 27, 27, 0.08);
 
-  /* Type scale (base 16px) */
-  --text-xs: 0.75rem;
-  /* 12px */
-  --text-sm: 0.875rem;
-  /* 14px */
-  --text-base: 1rem;
-  /* 16px */
-  --text-lg: 1.125rem;
-  /* 18px */
-  --text-xl: 1.25rem;
-  /* 20px */
-  --text-2xl: 1.5rem;
-  /* 24px */
-  --text-3xl: 1.875rem;
-  /* 30px */
-  --text-4xl: 2.25rem;
-  /* 36px */
-  --text-5xl: 3rem;
-  /* 48px */
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Type scale — International Standard (16px root, Major Third ~1.25) */
+  --text-xs: 0.75rem;      /* 12px — captions / badges (hard minimum) */
+  --text-sm: 0.875rem;     /* 14px — UI labels / secondary metadata */
+  --text-base: 1rem;       /* 16px — body copy (WCAG standard) */
+  --text-lg: 1.125rem;     /* 18px — lead paragraphs / card titles */
+  --text-xl: 1.25rem;      /* 20px — h4 */
+  --text-2xl: 1.5rem;      /* 24px — h3 */
+  --text-3xl: 1.875rem;    /* 30px — compact section titles */
+  --text-4xl: 2.25rem;     /* 36px — h2 */
+  --text-5xl: 3rem;        /* 48px — h1 / hero display */
+
+  /* 8px Spatial Grid (Material / W3C / Tailwind standard) */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+  --space-20: 5rem;    /* 80px */
+  --space-24: 6rem;    /* 96px */
+  --section-py: 5rem;  /* 80px vertical section rhythm */
 }
 
 /* ── BASE ─────────────────────────────────────────────────── */
 html {
-  font-size: 15px;
+  font-size: 16px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-sans);
   background: var(--bg);
   color: var(--text);
   font-size: var(--text-base);
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--space-6);
 }
 
 /* ── TYPOGRAPHY ─────────────────────────────────────────── */
-/* Display headings — Inter with clean layout spacing */
+/* Display headings — Be Vietnam Pro for crisp Vietnamese diacritics */
 h1,
 h2 {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-display);
   color: var(--secondary);
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
 }
 
-/* Sub-headings - Inter */
+/* Sub-headings */
 h3,
 h4,
 h5,
 h6 {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-display);
   color: var(--secondary);
   font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
 }
 
 h1 {
   font-size: var(--text-5xl);
-  letter-spacing: -1.5px;
+  letter-spacing: -0.025em;
 }
 
 h2 {
   font-size: var(--text-4xl);
-  letter-spacing: -0.8px;
+  letter-spacing: -0.02em;
 }
 
 h3 {
@@ -145,8 +156,8 @@ h6 {
 }
 
 p {
-  line-height: 1.75;
-  margin-bottom: 1rem;
+  line-height: 1.65;
+  margin-bottom: var(--space-4);
   color: var(--text-dim);
   font-size: var(--text-base);
 }
@@ -161,10 +172,11 @@ p {
 }
 
 .num-display {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-display);
   font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
 }
 
 .header {
@@ -754,4 +766,432 @@ tr:hover td {
 
 .toast-close:hover {
   color: var(--secondary);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCROLL & MOTION SYSTEM (Stripe / Linear Inspired)
+   GPU-composited (transform & opacity) + reduced-motion safe
+   ═══════════════════════════════════════════════════════ */
+
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  background: linear-gradient(90deg, #c8102e 0%, #e11d48 55%, #fb7185 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 2000;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.header {
+  transition: background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, backdrop-filter 0.28s ease;
+}
+
+.header.is-scrolled {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: rgba(226, 232, 240, 0.85) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Subtle architectural grid backdrop for Hero */
+.hero-ambient {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(200, 16, 46, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 16, 46, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 72% 65% at 50% 35%, #000 25%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 65% at 50% 35%, #000 25%, transparent 78%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-glow-orb {
+  position: absolute;
+  width: 540px;
+  height: 540px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 16, 46, 0.09) 0%, rgba(200, 16, 46, 0) 68%);
+  top: -220px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+  animation: orbDrift 11s ease-in-out infinite alternate;
+}
+
+@keyframes orbDrift {
+  0% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-46%, 22px) scale(1.08);
+    opacity: 1;
+  }
+}
+
+/* Orchestrated Hero Load Sequence */
+.hero-enter {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: heroRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes heroRise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scroll-triggered Reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal="scale"] {
+  transform: translateY(16px) scale(0.975);
+}
+
+[data-reveal="left"] {
+  transform: translateX(-22px);
+}
+
+[data-reveal="right"] {
+  transform: translateX(22px);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+/* Spotlight Hover Card (Linear / Stripe effect) */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.32s ease;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(200, 16, 46, 0.08),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.07);
+  border-color: rgba(200, 16, 46, 0.24) !important;
+}
+
+/* Workflow step badge subtle motion */
+.step-index-badge {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.28s ease, color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.workflow-step:hover .step-index-badge {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-enter,
+  .hero-glow-orb {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .spotlight-card,
+  .spotlight-card::before,
+  .step-index-badge {
+    transition: none !important;
+  }
+}
+
+/* ── EDA MULTI-DATASET TABS & LIGHTBOX ──────────────────── */
+.eda-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.eda-tab {
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text-dim);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.eda-tab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.eda-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(200, 16, 46, 0.22);
+}
+
+.eda-panel {
+  display: none;
+  animation: heroRise 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.eda-panel.active {
+  display: block;
+}
+
+.eda-zoom-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  cursor: zoom-in;
+  transition: transform 0.28s ease;
+}
+
+.eda-zoom-img:hover {
+  transform: scale(1.01);
+}
+
+.lightbox-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(6px);
+  padding: 24px;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-overlay.is-open {
+  display: flex;
+}
+
+.lightbox-inner {
+  position: relative;
+  max-width: min(1160px, 95vw);
+  max-height: 92vh;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lightbox-inner img {
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.lightbox-caption {
+  margin: 12px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--secondary);
+  text-align: center;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* ── FEATURE IMPACT BARS (Mini SHAP Breakdown) ──────────── */
+.impact-row {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+
+.impact-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  gap: 12px;
+}
+
+.impact-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.impact-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.impact-badge.danger { background: #fee2e2; color: #b91c1c; }
+.impact-badge.warning { background: #fef3c7; color: #b45309; }
+.impact-badge.success { background: #dcfce7; color: #15803d; }
+
+.impact-track {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.impact-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.impact-fill.danger { background: #dc2626; }
+.impact-fill.warning { background: #f59e0b; }
+.impact-fill.success { background: #16a34a; }
+
+.impact-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+/* ── MODEL BANNER CTA ───────────────────────────────────── */
+.model-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 14px rgba(200, 16, 46, 0.25);
+}
+
+.model-banner-cta:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(200, 16, 46, 0.34);
+}
+
+/* ── RESPONSIVE BREAKPOINTS ─────────────────────────────── */
+@media (max-width: 1024px) {
+  :root {
+    --section-py: 4rem;
+    --text-5xl: 2.5rem;
+    --text-4xl: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --section-py: 3rem;
+    --text-5xl: 2.125rem;
+    --text-4xl: 1.75rem;
+    --text-3xl: 1.5rem;
+  }
+  .container {
+    padding: 0 var(--space-4);
+  }
+  .search-box {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px !important;
+  }
+  .search-btn {
+    width: 100%;
+    padding: 12px 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --text-5xl: 1.875rem;
+  }
 }

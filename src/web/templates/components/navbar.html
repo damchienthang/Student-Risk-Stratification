@@ -1,51 +1,41 @@
-<header class="header"
-  style="background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow-sm); width: 100vw; left: 0; right: 0;">
-  <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 4%;">
-    <!-- LOGO CĂN TRÁI -->
-    <a href="/" class="logo"
-      style="display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0;">
-      <div style="font-weight: 900; color: var(--primary); font-size: 1.45rem; letter-spacing: -0.5px; font-family: 'Inter', sans-serif;">
-        Risk<span style="font-weight: 800;">Sight</span>
-      </div>
-      <div style="border-left: 2px solid var(--border); padding-left: 12px; display: flex; flex-direction: column; justify-content: center;">
-        <span style="font-size: 0.76rem; color: var(--primary); font-weight: 800; display: block; text-transform: uppercase; letter-spacing: 1px; line-height: 1.1;">Đánh giá rủi ro trượt môn</span>
-        <span style="font-size: 0.58rem; color: var(--text-dim); font-weight: 600; display: block; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">STUDENT RISK STRATIFICATION SYSTEM</span>
-      </div>
+<header class="header site-header">
+  <div class="header-bar">
+    <a href="/" class="logo site-logo">
+      <span class="brand-wordmark">Risk<span class="brand-wordmark-sub">Sight</span></span>
+      <span class="brand-meta">
+        <span class="brand-tagline">Đánh giá rủi ro trượt môn</span>
+        <span class="brand-en">Student Risk Stratification System</span>
+      </span>
     </a>
 
-    <!-- NAVIGATE CĂN PHẢI -->
-    <nav class="nav" style="display: flex; gap: 22px; align-items: center; margin-left: auto;">
-      <a href="/" class="nav-link">TRANG CHỦ</a>
-      <a href="/model" class="nav-link">MÔ HÌNH</a>
-      <a href="/about" class="nav-link">GIỚI THIỆU</a>
-      <div id="authNavArea" style="display: flex; align-items: center; gap: 15px; margin-left: 10px;">
+    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mainNav" onclick="toggleMobileNav()">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="nav site-nav" id="mainNav" aria-label="Điều hướng chính">
+      <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">TRANG CHỦ</a>
+      <a href="/sandbox" class="nav-link {% if request.url.path == '/sandbox' %}active{% endif %}">THỬ NGHIỆM</a>
+      <a href="/model" class="nav-link {% if request.url.path == '/model' %}active{% endif %}">MÔ HÌNH</a>
+      <a href="/about" class="nav-link {% if request.url.path == '/about' %}active{% endif %}">GIỚI THIỆU</a>
+      <div id="authNavArea" class="auth-nav-area">
         {% if user %}
         <div class="user-dropdown">
-          <button class="user-btn" onclick="toggleDropdown(event)"
-            style="background: var(--bg-alt); border: 1px solid var(--border); padding: 8px 18px; border-radius: 8px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; transition: all 0.2s;">
+          <button type="button" class="user-btn" onclick="toggleDropdown(event)" aria-label="Mở menu tài khoản">
             <span class="user-name">{{ user.full_name or user.username }}</span>
-            <span class="dropdown-arrow" style="font-size: 0.6rem; opacity: 0.5;">▼</span>
+            <span class="dropdown-arrow" aria-hidden="true">▾</span>
           </button>
-          <div class="dropdown-content"
-            style="display: none; position: absolute; right: 0; background: white; min-width: 220px; box-shadow: var(--shadow-md); border-radius: var(--radius-sm); padding: 12px 0; z-index: 9999; border: 1px solid var(--border); margin-top: 10px;">
+          <div class="dropdown-content">
             {% if user.role == 'lecturer' %}
-            <a href="/admin"
-              style="color: var(--text); padding: 12px 25px; text-decoration: none; display: block; font-size: 0.95rem; font-weight: 600;">Bảng
-              quản trị</a>
+            <a href="/admin">Bảng quản trị</a>
             {% else %}
-            <a href="/student"
-              style="color: var(--text); padding: 12px 25px; text-decoration: none; display: block; font-size: 0.95rem; font-weight: 600;">Khu
-              vực cá nhân</a>
+            <a href="/student">Khu vực cá nhân</a>
             {% endif %}
-            <hr style="border: 0; border-top: 1px solid var(--border); margin: 8px 0;">
-            <a href="/api/v1/auth/logout" onclick="confirmLogout(event)"
-              style="color: var(--primary) !important; padding: 12px 25px; text-decoration: none; display: block; font-size: 0.95rem; font-weight: 800;">Đăng
-              xuất</a>
+            <hr class="dropdown-divider">
+            <a href="/api/v1/auth/logout" onclick="confirmLogout(event)" class="dropdown-logout">Đăng xuất</a>
           </div>
-
         </div>
         {% else %}
-        <button onclick="toggleLoginModal()" class="login-trigger-btn">ĐĂNG NHẬP</button>
+        <button type="button" onclick="toggleLoginModal()" class="login-trigger-btn">ĐĂNG NHẬP</button>
         {% endif %}
       </div>
     </nav>
@@ -53,18 +43,99 @@
 </header>
 
 <style>
-  /* Login Trigger Button */
+  .site-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: var(--shadow-sm);
+    width: 100%;
+  }
+
+  .header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 10px 4%;
+    gap: 16px;
+  }
+
+  .site-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand-wordmark {
+    font-weight: 800;
+    color: var(--primary);
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+  }
+
+  .brand-wordmark-sub {
+    font-weight: 700;
+  }
+
+  .brand-meta {
+    border-left: 2px solid var(--border);
+    padding-left: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .brand-tagline {
+    font-size: 0.8125rem;
+    color: var(--primary);
+    font-weight: 700;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+
+  .brand-en {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    font-weight: 500;
+    display: block;
+    letter-spacing: 0.02em;
+    margin-top: 2px;
+  }
+
+  .site-nav {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .auth-nav-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: 8px;
+  }
+
   .login-trigger-btn {
     background: var(--primary);
-    color: white;
+    color: #fff;
     border: none;
-    padding: 9px 24px;
+    padding: 10px 24px;
     border-radius: 8px;
-    font-weight: 800;
-    font-size: 0.82rem;
-    letter-spacing: 0.5px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.03em;
     cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     box-shadow: 0 4px 12px rgba(200, 16, 46, 0.15);
   }
 
@@ -76,35 +147,87 @@
 
   .login-trigger-btn:active {
     transform: translateY(0) scale(0.97);
-    box-shadow: 0 2px 8px rgba(200, 16, 46, 0.18);
   }
 
-  /* Dropdown Styles - Integrated for portability */
   .user-dropdown {
     position: relative;
     display: inline-block;
   }
 
+  .user-btn {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    padding: 9px 18px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--secondary);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
   .user-btn:hover {
-    background: var(--border) !important;
+    background: var(--border);
     transform: translateY(-1px);
   }
 
+  .dropdown-arrow {
+    font-size: 0.75rem;
+    opacity: 0.65;
+  }
+
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background: #fff;
+    min-width: 220px;
+    box-shadow: var(--shadow-lg);
+    border-radius: 8px;
+    padding: 8px 0;
+    z-index: 9999;
+    border: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  .dropdown-content a {
+    color: var(--text);
+    padding: 12px 20px;
+    text-decoration: none;
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
   .dropdown-content a:hover {
-    background: #f8f9fa;
+    background: var(--bg-alt);
     color: var(--primary);
   }
 
-  /* Nav Link Styles & Click Effects */
+  .dropdown-divider {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 6px 0;
+  }
+
+  .dropdown-logout {
+    color: var(--primary) !important;
+    font-weight: 700 !important;
+  }
+
   .nav-link {
     text-decoration: none;
     color: var(--text) !important;
     font-weight: 700;
-    font-size: 0.84rem;
+    font-size: 0.875rem;
     position: relative;
     padding: 8px 4px;
     display: inline-block;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: color 0.2s ease;
   }
 
   .nav-link::after {
@@ -115,28 +238,86 @@
     width: 0;
     height: 2px;
     background: var(--primary);
-    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .nav-link:hover {
-    color: var(--primary) !important;
-  }
-
-  .nav-link:hover::after {
-    width: 100%;
-  }
-
+  .nav-link:hover,
   .nav-link.active {
     color: var(--primary) !important;
   }
 
+  .nav-link:hover::after,
   .nav-link.active::after {
     width: 100%;
   }
 
-  /* Press / Click Feedback */
-  .nav-link:active {
-    transform: scale(0.92);
+  .mobile-menu-btn {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .mobile-menu-btn span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: var(--secondary);
+    border-radius: 2px;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .mobile-menu-btn.is-open span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .mobile-menu-btn.is-open span:nth-child(2) {
+    opacity: 0;
+  }
+  .mobile-menu-btn.is-open span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 768px) {
+    .brand-meta {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: flex;
+    }
+    .site-nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding: 16px 20px 20px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+    }
+    .site-nav.is-open {
+      display: flex;
+    }
+    .nav-link {
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .auth-nav-area {
+      margin: 8px 0 0;
+    }
+    .login-trigger-btn {
+      width: 100%;
+    }
   }
 </style>
 
@@ -144,27 +325,20 @@
   function toggleDropdown(e) {
     e.stopPropagation();
     const dropdown = document.querySelector('.dropdown-content');
-    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    if (dropdown) {
+      dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    }
+  }
+  function toggleMobileNav() {
+    const nav = document.getElementById('mainNav');
+    const btn = document.getElementById('mobileMenuBtn');
+    if (!nav || !btn) return;
+    const isOpen = nav.classList.toggle('is-open');
+    btn.classList.toggle('is-open', isOpen);
+    btn.setAttribute('aria-expanded', String(isOpen));
   }
   document.addEventListener('click', () => {
     const dropdown = document.querySelector('.dropdown-content');
     if (dropdown) dropdown.style.display = 'none';
-  });
-
-  // Highlight active link based on current path
-  document.addEventListener('DOMContentLoaded', () => {
-    const currentPath = window.location.pathname;
-    const currentHash = window.location.hash;
-    document.querySelectorAll('.nav-link').forEach(link => {
-      const href = link.getAttribute('href');
-      link.classList.remove('active');
-      if (href === currentPath) {
-        link.classList.add('active');
-      } else if (currentPath === '/' && href === '/') {
-        link.classList.add('active');
-      } else if (href.startsWith('/#') && currentHash && href.endsWith(currentHash)) {
-        link.classList.add('active');
-      }
-    });
   });
 </script>

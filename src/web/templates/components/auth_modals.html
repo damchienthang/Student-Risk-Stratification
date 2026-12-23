@@ -160,7 +160,7 @@
   }
 
   .auth-header h3 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.7rem;
     font-weight: 900;
     letter-spacing: -0.5px;
@@ -206,8 +206,8 @@
         <div class="auth-form-group" style="margin-bottom: 30px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <label class="auth-label" style="margin: 0;">MẬT KHẨU</label>
-            <a href="javascript:void(0)" onclick="switchView('view-forgot')" class="auth-link"
-              style="font-size: 1rem;">Quên mật khẩu?</a>
+            <button type="button" onclick="switchView('view-forgot')" class="auth-link"
+              style="background:none;border:none;padding:0;cursor:pointer;font-size:0.875rem;font-family:inherit;">Quên mật khẩu?</button>
           </div>
           <input type="password" name="password" class="auth-input" style="margin-top: 8px;" placeholder="••••••••"
             required>
@@ -238,7 +238,8 @@
 
         <button type="submit" class="auth-btn auth-btn-primary" style="margin-bottom: 15px;">Đổi Mật Khẩu</button>
         <div class="auth-footer-text">
-          <a href="javascript:void(0)" onclick="switchView('view-login')" class="auth-link">Quay lại đăng nhập</a>
+          <button type="button" onclick="switchView('view-login')" class="auth-link"
+            style="background:none;border:none;padding:0;cursor:pointer;font-size:0.9375rem;font-family:inherit;">Quay lại đăng nhập</button>
         </div>
       </form>
     </div>

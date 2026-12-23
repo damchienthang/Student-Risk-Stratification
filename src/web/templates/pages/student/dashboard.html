@@ -82,7 +82,7 @@
 
 {% block content %}
 <div class="container" style="max-width: 1000px; margin: 24px auto; padding: 0 20px;">
-  <div class="section-header" style="text-align: left; margin-bottom: 20px;">
+  <div class="section-header" data-reveal style="text-align: left; margin-bottom: 20px;">
     <h1 style="font-size: 2rem; color: var(--secondary); font-weight: 800;">Thông tin <span class="text-primary">Cá
         nhân</span></h1>
     <p style="color: var(--text-dim); font-size: 1.1rem;">Quản lý kết quả học tập và thông tin tài khoản của bạn.</p>
@@ -171,7 +171,7 @@
             
             <p style="margin: 0 0 14px; font-weight: 700; color: var(--text-dim); font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
               ● Độ tin cậy dự báo: 
-              <strong style="color: var(--secondary); font-size: 0.95rem; font-family: 'Plus Jakarta Sans', sans-serif;">{{ "%.2f"|format(prediction.confidence) }}%</strong>
+              <strong style="color: var(--secondary); font-size: 0.95rem; font-family: var(--font-display);">{{ "%.2f"|format(prediction.confidence) }}%</strong>
             </p>
             
             <div style="padding: 10px 14px; background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); font-style: italic; color: var(--text); font-size: 0.88rem; font-weight: 600; line-height: 1.6;">
@@ -204,43 +204,43 @@
           
           <!-- Avg Score -->
           <div class="data-item {% if student.avg_score < 40 %}at-risk{% endif %}" style="padding: 14px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left; position: relative;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Điểm trung bình học phần</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Điểm trung bình học phần</span>
             <div style="display: flex; align-items: baseline; gap: 6px;">
               <span style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">{{ "%.2f"|format(student.avg_score) }}</span>
               <span style="color: var(--text-dim); font-weight: 600; font-size: 0.85rem;">/ 100</span>
             </div>
             {% if student.avg_score < 40 %}
-            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.58rem; font-weight: 800; text-transform: uppercase;">Cảnh báo</span>
+            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Cảnh báo</span>
             {% endif %}
           </div>
 
           <!-- Min Score -->
           <div class="data-item {% if student.min_score < 35 %}at-risk{% endif %}" style="padding: 14px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left; position: relative;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Điểm số thấp nhất</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Điểm số thấp nhất</span>
             <div style="display: flex; align-items: baseline; gap: 6px;">
               <span style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">{{ "%.2f"|format(student.min_score) }}</span>
               <span style="color: var(--text-dim); font-weight: 600; font-size: 0.85rem;">/ 100</span>
             </div>
             {% if student.min_score < 35 %}
-            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.58rem; font-weight: 800; text-transform: uppercase;">Cảnh báo</span>
+            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Cảnh báo</span>
             {% endif %}
           </div>
 
           <!-- Clicks -->
           <div class="data-item {% if student.total_clicks < 200 %}at-risk{% endif %}" style="padding: 14px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left; position: relative;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Lượt tương tác số (VLE)</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Lượt tương tác số (VLE)</span>
             <div style="display: flex; align-items: baseline; gap: 6px;">
               <span style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">{{ student.total_clicks }}</span>
               <span style="color: var(--text-dim); font-weight: 600; font-size: 0.85rem;">clicks ({{ click_label }})</span>
             </div>
             {% if student.total_clicks < 200 %}
-            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.58rem; font-weight: 800; text-transform: uppercase;">Cảnh báo</span>
+            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Cảnh báo</span>
             {% endif %}
           </div>
 
           <!-- Homeworks Submitted -->
           <div class="data-item" style="padding: 14px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Bài kiểm tra đã nộp</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Bài kiểm tra đã nộp</span>
             <div style="display: flex; align-items: baseline; gap: 6px;">
               <span style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">{{ student.n_submitted }}</span>
               <span style="color: var(--text-dim); font-weight: 600; font-size: 0.85rem;">bài nộp</span>
@@ -249,25 +249,25 @@
 
           <!-- Late Homeworks -->
           <div class="data-item {% if student.n_late > 0 %}at-risk{% endif %}" style="padding: 14px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left; position: relative;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Số bài nộp muộn</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Số bài nộp muộn</span>
             <div style="display: flex; align-items: baseline; gap: 6px;">
               <span style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">{{ student.n_late }}</span>
               <span style="color: var(--text-dim); font-weight: 600; font-size: 0.85rem;">bài muộn</span>
             </div>
             {% if student.n_late > 0 %}
-            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.58rem; font-weight: 800; text-transform: uppercase;">Muộn</span>
+            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Muộn</span>
             {% endif %}
           </div>
 
           <!-- Late Homeworks (Avg submit delay) -->
           <div class="data-item {% if student.avg_submit_delay > 0 %}at-risk{% endif %}" style="padding: 14px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left; position: relative;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Độ trễ nộp bài trung bình</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Độ trễ nộp bài trung bình</span>
             <div style="display: flex; align-items: baseline; gap: 6px;">
               <span style="font-size: 1.6rem; font-weight: 800; color: var(--secondary);">{{ "%.1f"|format(student.avg_submit_delay) }}</span>
               <span style="color: var(--text-dim); font-weight: 600; font-size: 0.85rem;">ngày</span>
             </div>
             {% if student.avg_submit_delay > 0 %}
-            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.58rem; font-weight: 800; text-transform: uppercase;">Chậm</span>
+            <span style="position: absolute; top: 14px; right: 14px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">Chậm</span>
             {% endif %}
           </div>
 
@@ -283,61 +283,61 @@
           
           <!-- Gender -->
           <div class="data-item" style="padding: 12px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Giới tính</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Giới tính</span>
             <span style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">{{ 'Nam' if student.gender_num == 0 else 'Nữ' }}</span>
           </div>
 
           <!-- Age -->
           <div class="data-item" style="padding: 12px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Độ tuổi học viên</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Độ tuổi học viên</span>
             <span style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">{{ age_labels[student.age_num] }} tuổi</span>
           </div>
 
           <!-- Education -->
           <div class="data-item" style="padding: 12px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Trình độ học vấn</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Trình độ học vấn</span>
             <span style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">{{ edu_labels[student.education_num] }}</span>
           </div>
 
           <!-- IMD Band -->
           <div class="data-item {% if student.imd_band_num < 2 %}at-risk{% endif %}" style="padding: 12px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left; position: relative;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Kinh tế vùng (IMD Band)</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Kinh tế vùng (IMD Band)</span>
             <span style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">Mức {{ student.imd_band_num + 1 }} / 10</span>
             {% if student.imd_band_num < 2 %}
-            <span style="position: absolute; top: 12px; right: 12px; background: #fff5f5; color: #c92a2a; padding: 2px 6px; border-radius: 4px; font-size: 0.58rem; font-weight: 800;">Khó khăn</span>
+            <span style="position: absolute; top: 12px; right: 12px; background: #fff5f5; color: #c92a2a; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">Khó khăn</span>
             {% endif %}
           </div>
 
           <!-- Disability -->
           <div class="data-item" style="padding: 12px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Cần hỗ trợ đặc biệt</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Cần hỗ trợ đặc biệt</span>
             <span style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">{{ 'Có' if student.disability_num == 1 else 'Không' }}</span>
           </div>
 
           <!-- Attempts -->
           <div class="data-item {% if student.num_of_prev_attempts > 0 %}at-risk{% endif %}" style="padding: 12px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left; position: relative;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Số lần học lại môn này</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Số lần học lại môn này</span>
             <span style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">{{ student.num_of_prev_attempts }} lần</span>
             {% if student.num_of_prev_attempts > 0 %}
-            <span style="position: absolute; top: 12px; right: 12px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.58rem; font-weight: 800;">Thi lại</span>
+            <span style="position: absolute; top: 12px; right: 12px; background: var(--primary); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">Thi lại</span>
             {% endif %}
           </div>
 
           <!-- Course Info -->
           <div class="data-item" style="padding: 12px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Môn học & Kỳ học</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Môn học & Kỳ học</span>
             <span style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">{{ student.code_module }} — {{ student.code_presentation }}</span>
           </div>
 
           <!-- Credits -->
           <div class="data-item" style="padding: 12px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Số tín chỉ học phần</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Số tín chỉ học phần</span>
             <span style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">{{ student.studied_credits }} tín chỉ</span>
           </div>
 
           <!-- Reg days -->
           <div class="data-item" style="padding: 12px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius-sm); text-align: left;">
-            <span class="data-label" style="display: block; font-size: 0.72rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Đăng ký trước khai giảng</span>
+            <span class="data-label" style="display: block; font-size: 0.75rem; color: var(--text-dim); font-weight: 700; text-transform: uppercase; margin-bottom: 5px;">Đăng ký trước khai giảng</span>
             <span style="font-weight: 700; color: var(--secondary); font-size: 1.1rem;">{{ student.reg_days_before|abs }} ngày</span>
           </div>
 
@@ -555,7 +555,7 @@
         return `
           <tr style="border-bottom: 1px solid var(--border);">
             <td style="padding: 12px; font-size: 0.85rem;">${log.timestamp}</td>
-            <td style="padding: 12px;"><span class="badge ${riskClass}" style="font-size:0.7rem;">${log.risk_label}</span></td>
+            <td style="padding: 12px;"><span class="badge ${riskClass}" style="font-size:0.75rem;">${log.risk_label}</span></td>
             <td style="padding: 12px; font-weight:700;">${log.confidence}%</td>
             <td style="padding: 12px;">${log.avg_score.toFixed(1)}</td>
             <td style="padding: 12px;">${log.total_clicks} clicks</td>

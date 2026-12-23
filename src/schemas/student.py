@@ -102,3 +102,64 @@ class ModelInfoResponse(BaseModel):
     num_features: int
     classes: list
     metrics: dict
+
+
+class SandboxFeatureInput(BaseModel):
+    """Dữ liệu đầu vào thử nghiệm (cho phép bỏ qua nhóm E-learning VLE để dùng giá trị mặc định trung tính)."""
+    gender_num: int = Field(0, ge=0, le=1)
+    imd_band_num: int = Field(5, ge=0, le=9)
+    education_num: int = Field(2, ge=0, le=4)
+    age_num: int = Field(0, ge=0, le=2)
+    disability_num: int = Field(0, ge=0, le=1)
+    num_of_prev_attempts: int = Field(0, ge=0)
+    studied_credits: int = Field(60, ge=0)
+
+    early_registration: int = Field(1, ge=0, le=1)
+    reg_days_before: int = Field(-90)
+    unregistered: int = Field(0, ge=0, le=1)
+
+    total_clicks: Optional[int] = Field(default=None, ge=0)
+    active_days: Optional[int] = Field(default=None, ge=0)
+    avg_clicks_day: Optional[float] = Field(default=None, ge=0.0)
+    max_clicks_day: Optional[int] = Field(default=None, ge=0)
+    n_resources: Optional[int] = Field(default=None, ge=0)
+    click_density: Optional[float] = Field(default=None, ge=0.0)
+
+    avg_score: float = Field(70.0, ge=0.0, le=100.0)
+    min_score: float = Field(50.0, ge=0.0, le=100.0)
+    std_score: float = Field(10.0, ge=0.0)
+    avg_tma_score: float = Field(70.0, ge=0.0, le=100.0)
+    n_submitted: int = Field(4, ge=0)
+    n_late: int = Field(0, ge=0)
+    avg_submit_delay: float = Field(-2.0)
+
+
+class SandboxPredictRequest(BaseModel):
+    """Dữ liệu đầu vào cho tính năng thử nghiệm dự đoán trực tiếp."""
+    features: SandboxFeatureInput
+    model_name: str = Field(default="best", description="lightgbm | xgboost | random_forest | logistic_regression | all")
+    actual_risk_level: Optional[int] = Field(default=None, ge=0, le=3, description="Nhãn thực tế tùy chọn để kiểm chứng đúng/sai")
+
+
+class DataMartFeatureInput(BaseModel):
+    """12 đặc trưng bất biến trên chuẩn Master DataMart (dùng cho UCI Dropout, UCI Perf và Zero-Shot OOD)."""
+    academic_year_order: int = Field(1, ge=1, le=8)
+    admission_score_norm: float = Field(0.65, ge=0.0, le=1.0)
+    priority_flag: int = Field(0, ge=0, le=1)
+    credits_registered: int = Field(18, ge=0, le=120)
+    credit_completion_ratio: float = Field(0.85, ge=0.0, le=1.0)
+    cumulative_credit_debt: int = Field(0, ge=0, le=120)
+    gpa_current_semester: float = Field(2.8, ge=0.0, le=4.0)
+    cpa_cumulative_score: float = Field(2.7, ge=0.0, le=4.0)
+    cpa_growth_delta: float = Field(0.1, ge=-4.0, le=4.0)
+    failed_courses_count: int = Field(0, ge=0, le=30)
+    tuition_debt_flag: int = Field(0, ge=0, le=1)
+    previous_academic_warnings: int = Field(0, ge=0, le=10)
+
+
+class DataMartSandboxRequest(BaseModel):
+    """Payload thử nghiệm đa bộ dữ liệu trên chuẩn DataMart 12 đặc trưng."""
+    dataset_mode: str = Field(default="uci_dropout", description="uci_dropout | uci_perf | ood_from_oulad")
+    features: DataMartFeatureInput
+    model_name: str = Field(default="best", description="best | lightgbm | xgboost | random_forest | logistic_regression | all")
+    actual_risk_level: Optional[int] = Field(default=None, ge=0, le=3)

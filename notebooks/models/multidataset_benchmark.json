@@ -1,0 +1,341 @@
+{
+  "total_samples": 34253,
+  "domain_invariant_features": [
+    "academic_year_order",
+    "admission_score_norm",
+    "priority_flag",
+    "credits_registered",
+    "credit_completion_ratio",
+    "cumulative_credit_debt",
+    "gpa_current_semester",
+    "cpa_cumulative_score",
+    "cpa_growth_delta",
+    "failed_courses_count",
+    "tuition_debt_flag",
+    "previous_academic_warnings"
+  ],
+  "in_domain": {
+    "OULAD": {
+      "Logistic Regression": {
+        "f1_macro": 0.852,
+        "accuracy": 0.948,
+        "balanced_accuracy": 0.9177,
+        "auc": 0.9936,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "Random Forest": {
+        "f1_macro": 0.9998,
+        "accuracy": 0.9999,
+        "balanced_accuracy": 0.9997,
+        "auc": 1.0,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "XGBoost": {
+        "f1_macro": 1.0,
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "auc": 1.0,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "LightGBM": {
+        "f1_macro": 0.9935,
+        "accuracy": 0.999,
+        "balanced_accuracy": 0.9932,
+        "auc": 1.0,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "UCI_Dropout": {
+      "Logistic Regression": {
+        "f1_macro": 0.6735,
+        "accuracy": 0.7143,
+        "balanced_accuracy": 0.682,
+        "auc": 0.8653,
+        "present_classes": [
+          0,
+          1,
+          3
+        ]
+      },
+      "Random Forest": {
+        "f1_macro": 0.6482,
+        "accuracy": 0.7396,
+        "balanced_accuracy": 0.6446,
+        "auc": 0.856,
+        "present_classes": [
+          0,
+          1,
+          3
+        ]
+      },
+      "XGBoost": {
+        "f1_macro": 0.6546,
+        "accuracy": 0.7423,
+        "balanced_accuracy": 0.6506,
+        "auc": 0.86,
+        "present_classes": [
+          0,
+          1,
+          3
+        ]
+      },
+      "LightGBM": {
+        "f1_macro": 0.662,
+        "accuracy": 0.7278,
+        "balanced_accuracy": 0.6606,
+        "auc": 0.8515,
+        "present_classes": [
+          0,
+          1,
+          3
+        ]
+      }
+    },
+    "UCI_Perf": {
+      "Logistic Regression": {
+        "f1_macro": 1.0,
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "auc": 1.0,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "Random Forest": {
+        "f1_macro": 1.0,
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "auc": 1.0,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "XGBoost": {
+        "f1_macro": 1.0,
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "auc": 1.0,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "LightGBM": {
+        "f1_macro": 1.0,
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "auc": 1.0,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  },
+  "in_domain_best": {
+    "OULAD": "XGBoost",
+    "UCI_Dropout": "Logistic Regression",
+    "UCI_Perf": "Logistic Regression"
+  },
+  "ood": {
+    "OULAD_InDomain": {
+      "Logistic Regression": {
+        "f1_macro": 0.8187,
+        "accuracy": 0.9223,
+        "balanced_accuracy": 0.888,
+        "auc": 0.9847,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "Random Forest": {
+        "f1_macro": 0.9101,
+        "accuracy": 0.9494,
+        "balanced_accuracy": 0.9118,
+        "auc": 0.981,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "XGBoost": {
+        "f1_macro": 0.9304,
+        "accuracy": 0.9565,
+        "balanced_accuracy": 0.9171,
+        "auc": 0.9912,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "LightGBM": {
+        "f1_macro": 0.8891,
+        "accuracy": 0.9473,
+        "balanced_accuracy": 0.9202,
+        "auc": 0.9883,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "OULAD_to_UCI_Dropout": {
+      "Logistic Regression": {
+        "f1_macro": 0.3418,
+        "accuracy": 0.3526,
+        "balanced_accuracy": 0.3434,
+        "auc": 0.6811,
+        "present_classes": [
+          0,
+          1,
+          3
+        ]
+      },
+      "Random Forest": {
+        "f1_macro": 0.2439,
+        "accuracy": 0.3244,
+        "balanced_accuracy": 0.3437,
+        "auc": 0.5728,
+        "present_classes": [
+          0,
+          1,
+          3
+        ]
+      },
+      "XGBoost": {
+        "f1_macro": 0.246,
+        "accuracy": 0.3259,
+        "balanced_accuracy": 0.3464,
+        "auc": 0.6283,
+        "present_classes": [
+          0,
+          1,
+          3
+        ]
+      },
+      "LightGBM": {
+        "f1_macro": 0.2891,
+        "accuracy": 0.233,
+        "balanced_accuracy": 0.2871,
+        "auc": 0.6326,
+        "present_classes": [
+          0,
+          1,
+          3
+        ]
+      }
+    },
+    "OULAD_to_UCI_Perf": {
+      "Logistic Regression": {
+        "f1_macro": 0.5146,
+        "accuracy": 0.5613,
+        "balanced_accuracy": 0.545,
+        "auc": 0.8983,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "Random Forest": {
+        "f1_macro": 0.6428,
+        "accuracy": 0.66,
+        "balanced_accuracy": 0.666,
+        "auc": 0.862,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "XGBoost": {
+        "f1_macro": 0.7221,
+        "accuracy": 0.7356,
+        "balanced_accuracy": 0.7337,
+        "auc": 0.8506,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "LightGBM": {
+        "f1_macro": 0.6976,
+        "accuracy": 0.7146,
+        "balanced_accuracy": 0.715,
+        "auc": 0.9029,
+        "present_classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  },
+  "transfer_gaps": {
+    "Logistic Regression": {
+      "gap_uci_dropout_f1": 0.4769,
+      "gap_uci_perf_f1": 0.3041,
+      "avg_ood_f1": 0.4282
+    },
+    "Random Forest": {
+      "gap_uci_dropout_f1": 0.6662,
+      "gap_uci_perf_f1": 0.2673,
+      "avg_ood_f1": 0.4434
+    },
+    "XGBoost": {
+      "gap_uci_dropout_f1": 0.6844,
+      "gap_uci_perf_f1": 0.2083,
+      "avg_ood_f1": 0.484
+    },
+    "LightGBM": {
+      "gap_uci_dropout_f1": 0.6,
+      "gap_uci_perf_f1": 0.1915,
+      "avg_ood_f1": 0.4934
+    }
+  },
+  "best_ood_model": "LightGBM"
+}

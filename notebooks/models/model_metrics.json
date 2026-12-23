@@ -1,0 +1,193 @@
+{
+  "dataset": "OULAD",
+  "total_samples": 32593,
+  "num_features": 23,
+  "features": [
+    "gender_num",
+    "imd_band_num",
+    "education_num",
+    "age_num",
+    "disability_num",
+    "num_of_prev_attempts",
+    "studied_credits",
+    "early_registration",
+    "reg_days_before",
+    "unregistered",
+    "total_clicks",
+    "active_days",
+    "avg_clicks_day",
+    "max_clicks_day",
+    "n_resources",
+    "click_density",
+    "avg_score",
+    "min_score",
+    "std_score",
+    "avg_tma_score",
+    "n_submitted",
+    "n_late",
+    "avg_submit_delay"
+  ],
+  "splits": {
+    "train": 19555,
+    "val": 6519,
+    "test": 6519
+  },
+  "best_model": "LightGBM",
+  "best_model_key": "lightgbm",
+  "ranking": [
+    "LightGBM",
+    "XGBoost",
+    "Random Forest",
+    "Logistic Regression"
+  ],
+  "models": {
+    "Logistic Regression": {
+      "key": "logistic_regression",
+      "f1_macro": 0.7041,
+      "accuracy": 0.8385,
+      "balanced_accuracy": 0.8261,
+      "auc": 0.9624,
+      "test_f1": 0.6901,
+      "test_accuracy": 0.8282,
+      "test_balanced_accuracy": 0.8116,
+      "test_auc": 0.962,
+      "test_report": {
+        "Low": {
+          "precision": 0.8955,
+          "recall": 0.8946,
+          "f1": 0.8951,
+          "support": 2145
+        },
+        "Medium": {
+          "precision": 0.5757,
+          "recall": 0.7605,
+          "f1": 0.6553,
+          "support": 810
+        },
+        "High": {
+          "precision": 0.2082,
+          "recall": 0.7869,
+          "f1": 0.3293,
+          "support": 122
+        },
+        "Very High": {
+          "precision": 0.9729,
+          "recall": 0.8042,
+          "f1": 0.8805,
+          "support": 3442
+        }
+      }
+    },
+    "Random Forest": {
+      "key": "random_forest",
+      "f1_macro": 0.8331,
+      "accuracy": 0.9155,
+      "balanced_accuracy": 0.8972,
+      "auc": 0.9845,
+      "test_f1": 0.8391,
+      "test_accuracy": 0.9187,
+      "test_balanced_accuracy": 0.8986,
+      "test_auc": 0.9858,
+      "test_report": {
+        "Low": {
+          "precision": 0.9463,
+          "recall": 0.9776,
+          "f1": 0.9617,
+          "support": 2145
+        },
+        "Medium": {
+          "precision": 0.7609,
+          "recall": 0.9506,
+          "f1": 0.8452,
+          "support": 810
+        },
+        "High": {
+          "precision": 0.5189,
+          "recall": 0.7869,
+          "f1": 0.6254,
+          "support": 122
+        },
+        "Very High": {
+          "precision": 0.9742,
+          "recall": 0.8791,
+          "f1": 0.9243,
+          "support": 3442
+        }
+      }
+    },
+    "XGBoost": {
+      "key": "xgboost",
+      "f1_macro": 0.8356,
+      "accuracy": 0.9193,
+      "balanced_accuracy": 0.8804,
+      "auc": 0.9872,
+      "test_f1": 0.8498,
+      "test_accuracy": 0.9261,
+      "test_balanced_accuracy": 0.8855,
+      "test_auc": 0.9889,
+      "test_report": {
+        "Low": {
+          "precision": 0.949,
+          "recall": 0.9888,
+          "f1": 0.9685,
+          "support": 2145
+        },
+        "Medium": {
+          "precision": 0.7962,
+          "recall": 0.9309,
+          "f1": 0.8583,
+          "support": 810
+        },
+        "High": {
+          "precision": 0.5779,
+          "recall": 0.7295,
+          "f1": 0.6449,
+          "support": 122
+        },
+        "Very High": {
+          "precision": 0.9654,
+          "recall": 0.8928,
+          "f1": 0.9277,
+          "support": 3442
+        }
+      }
+    },
+    "LightGBM": {
+      "key": "lightgbm",
+      "f1_macro": 0.8403,
+      "accuracy": 0.9208,
+      "balanced_accuracy": 0.8701,
+      "auc": 0.9868,
+      "test_f1": 0.8445,
+      "test_accuracy": 0.9261,
+      "test_balanced_accuracy": 0.8607,
+      "test_auc": 0.9887,
+      "test_report": {
+        "Low": {
+          "precision": 0.9502,
+          "recall": 0.9874,
+          "f1": 0.9684,
+          "support": 2145
+        },
+        "Medium": {
+          "precision": 0.8047,
+          "recall": 0.8951,
+          "f1": 0.8475,
+          "support": 810
+        },
+        "High": {
+          "precision": 0.6107,
+          "recall": 0.6557,
+          "f1": 0.6324,
+          "support": 122
+        },
+        "Very High": {
+          "precision": 0.9558,
+          "recall": 0.9047,
+          "f1": 0.9296,
+          "support": 3442
+        }
+      }
+    }
+  }
+}

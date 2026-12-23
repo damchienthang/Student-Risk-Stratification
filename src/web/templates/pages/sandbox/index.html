@@ -1,0 +1,1083 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Thử Nghiệm Dự Đoán — RiskSight{% endblock %}
+
+{% block extra_css %}
+<style>
+  .sandbox-hero {
+    padding: 56px 0 40px;
+    background: linear-gradient(180deg, #fff2f4 0%, #fffafd 60%, #ffffff 100%);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .sandbox-hero h1 {
+    font-size: var(--text-4xl);
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--secondary);
+  }
+
+  .sandbox-hero p {
+    max-width: 720px;
+    margin: 0 auto 24px;
+    font-size: var(--text-base);
+    color: var(--text-dim);
+  }
+
+  .mode-note {
+    max-width: 760px;
+    margin: 0 auto 20px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    font-size: var(--text-sm);
+    color: var(--text-dim);
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  .mode-note strong {
+    color: var(--secondary);
+  }
+
+  .mode-hidden {
+    display: none !important;
+  }
+
+  .sandbox-section {
+    padding: 40px 0 80px;
+    background: var(--bg-alt);
+  }
+
+  .sandbox-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 24px;
+    align-items: start;
+    transition: max-width 0.35s ease;
+  }
+
+  .sandbox-layout.is-centered {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .sandbox-layout.is-centered .results-sticky {
+    display: none;
+  }
+
+  .sandbox-layout:not(.is-centered) .results-sticky {
+    display: block;
+    animation: resultSlideIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes resultSlideIn {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sandbox-layout:not(.is-centered) .results-sticky {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .sandbox-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .results-sticky {
+      position: static !important;
+    }
+  }
+
+  .sandbox-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 20px;
+  }
+
+  .sandbox-card-title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--secondary);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sandbox-card-sub {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+  }
+
+  .field-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-item label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--secondary);
+    line-height: 1.35;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .info-tip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.25px solid #94a3b8;
+    color: #64748b;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1;
+    cursor: help;
+    flex-shrink: 0;
+    background: #fff;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    outline: none;
+  }
+
+  .info-tip:hover,
+  .info-tip:focus {
+    border-color: var(--primary);
+    color: #fff;
+    background: var(--primary);
+  }
+
+  .info-tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    width: 240px;
+    max-width: 72vw;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: var(--secondary);
+    color: #fff;
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    z-index: 60;
+    white-space: normal;
+  }
+
+  .info-tip::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--secondary);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+    z-index: 60;
+  }
+
+  .info-tip:hover::after,
+  .info-tip:focus::after,
+  .info-tip:hover::before,
+  .info-tip:focus::before {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .info-tip.tip-right::after {
+    left: -8px;
+    transform: translateX(0) translateY(4px);
+  }
+
+  .info-tip.tip-right:hover::after,
+  .info-tip.tip-right:focus::after {
+    transform: translateX(0) translateY(0);
+  }
+
+  .info-tip.tip-right::before {
+    left: 7px;
+    transform: translateX(0);
+  }
+
+  .field-hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .field-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.1);
+  }
+
+  .submit-bar {
+    position: sticky;
+    bottom: 16px;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .predict-cta {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 18px rgba(200, 16, 46, 0.24);
+  }
+
+  .predict-cta:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+  }
+
+  .predict-cta:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+  }
+
+  .results-sticky {
+    position: sticky;
+    top: 84px;
+  }
+
+  .risk-banner {
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    margin-bottom: 20px;
+    background: var(--bg-alt);
+  }
+
+  .risk-banner-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .risk-pill {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 8px;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .confidence-box {
+    text-align: right;
+  }
+
+  .confidence-val {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    color: var(--secondary);
+  }
+
+  .confidence-lbl {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .verify-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .verify-badge.correct {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .verify-badge.wrong {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .prob-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .prob-row-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prob-track {
+    width: 100%;
+    height: 10px;
+    background: var(--bg-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .prob-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cmp-table th {
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 8px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .cmp-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--secondary);
+  }
+
+  .cmp-table tr.is-primary {
+    background: var(--primary-soft);
+  }
+
+  .mini-risk-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+
+  .rec-text {
+    margin: 10px 0 0;
+    font-size: var(--text-sm);
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="sandbox-hero">
+  <div class="container">
+    <span class="hero-badge hero-enter">Chế độ thử nghiệm trực tiếp</span>
+    <h1 class="hero-enter" style="--delay: 60ms;">Dự Đoán Rủi Ro</h1>
+    <p class="hero-enter" style="--delay: 120ms;">
+      Chọn bộ dữ liệu bên dưới rồi nhập các chỉ số đặc trưng để chạy suy luận đồng thời trên cả 4 mô hình và xem xác suất từng tầng rủi ro.
+    </p>
+    <div class="eda-tabs hero-enter" style="--delay: 180ms; margin-bottom: 0;" role="tablist" aria-label="Chọn bộ dữ liệu thử nghiệm">
+      <button type="button" class="eda-tab active" role="tab" aria-selected="true" onclick="switchSandboxMode('oulad', this)">OULAD (17 trường)</button>
+      <button type="button" class="eda-tab" role="tab" aria-selected="false" onclick="switchSandboxMode('uci_dropout', this)">UCI Dropout (ĐH Tín chỉ)</button>
+      <button type="button" class="eda-tab" role="tab" aria-selected="false" onclick="switchSandboxMode('uci_perf', this)">UCI Perf (Phổ thông)</button>
+      <button type="button" class="eda-tab" role="tab" aria-selected="false" onclick="switchSandboxMode('ood_from_oulad', this)">Zero-Shot OOD (OULAD → UCI)</button>
+    </div>
+  </div>
+</section>
+
+<section class="sandbox-section">
+  <div class="container">
+    <div id="modeNote" class="mode-note">
+      <strong>OULAD (E-learning UK):</strong> Đang dùng bộ đặc trưng học tập &amp; đăng ký (17 trường; 6 trường log click VLE tự gán mức trung tính). Mô hình tốt nhất theo Val F1: <strong>{{ metrics_summary.best_model }}</strong>.
+    </div>
+    <div id="sandboxLayout" class="sandbox-layout is-centered">
+      <!-- LEFT: FEATURE INPUT FORM -->
+      <form id="sandboxForm" action="javascript:void(0)" novalidate>
+        <div id="groupOulad">
+        <!-- Card 1: Demographics -->
+        <div class="sandbox-card" data-reveal>
+          <div class="sandbox-card-title">1. Nhân khẩu học &amp; nền tảng học tập</div>
+          <p class="sandbox-card-sub">Thông tin cơ bản và lịch sử học lại của sinh viên.</p>
+          <div class="field-grid">
+            <div class="field-item">
+              <label for="f_gender_num">Giới tính</label>
+              <select id="f_gender_num" name="gender_num" class="field-input">
+                <option value="0">Nam (0)</option>
+                <option value="1">Nữ (1)</option>
+              </select>
+            </div>
+            <div class="field-item">
+              <label for="f_age_num">Nhóm tuổi</label>
+              <select id="f_age_num" name="age_num" class="field-input">
+                <option value="0">0 – 35 (0)</option>
+                <option value="1">35 – 55 (1)</option>
+                <option value="2">&ge; 55 (2)</option>
+              </select>
+            </div>
+            <div class="field-item">
+              <label for="f_education_num">Trình độ học vấn <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="Trình độ học vấn cao nhất trước khi vào học phần, mã hóa từ 0 (chưa có bằng chính quy) đến 4 (sau đại học).">i</span></label>
+              <select id="f_education_num" name="education_num" class="field-input">
+                <option value="0">No Formal quals (0)</option>
+                <option value="1">Lower Than A Level (1)</option>
+                <option value="2" selected>A Level or Equivalent (2)</option>
+                <option value="3">HE Qualification (3)</option>
+                <option value="4">Post Graduate (4)</option>
+              </select>
+            </div>
+            <div class="field-item">
+              <label for="f_imd_band_num">Chỉ số kinh tế vùng (0–9) <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="Index of Multiple Deprivation (OULAD): 0 là vùng khó khăn nhất (0–10%), 9 là vùng có điều kiện kinh tế cao nhất (90–100%).">i</span></label>
+              <input id="f_imd_band_num" name="imd_band_num" type="number" min="0" max="9" value="5" class="field-input"
+                required>
+            </div>
+            <div class="field-item">
+              <label for="f_disability_num">Hỗ trợ đặc biệt</label>
+              <select id="f_disability_num" name="disability_num" class="field-input">
+                <option value="0" selected>Không (0)</option>
+                <option value="1">Có (1)</option>
+              </select>
+            </div>
+            <div class="field-item">
+              <label for="f_num_of_prev_attempts">Số lần học lại trước <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="Số lần sinh viên đã đăng ký học môn này ở các kỳ trước đó nhưng chưa đạt. 0 = học lần đầu.">i</span></label>
+              <input id="f_num_of_prev_attempts" name="num_of_prev_attempts" type="number" min="0" max="10" value="0"
+                class="field-input" required>
+            </div>
+            <div class="field-item">
+              <label for="f_studied_credits">Số tín chỉ đăng ký <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="Tổng số tín chỉ OULAD đang theo học trong cùng kỳ (thường 30, 60, 90 hoặc 120 TC). Quá tải tín chỉ có thể làm tăng rủi ro.">i</span></label>
+              <input id="f_studied_credits" name="studied_credits" type="number" min="0" max="600" value="60"
+                class="field-input" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Registration -->
+        <div class="sandbox-card" data-reveal>
+          <div class="sandbox-card-title">2. Đăng ký môn học</div>
+          <p class="sandbox-card-sub">Thời điểm đăng ký so với ngày khai giảng (số âm là đăng ký sớm).</p>
+          <div class="field-grid">
+            <div class="field-item">
+              <label for="f_early_registration">Đăng ký sớm <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="1 nếu sinh viên hoàn tất đăng ký môn sớm hơn hạn chuẩn (thường ≥ 30 ngày trước khai giảng); 0 nếu đăng ký sát ngày.">i</span></label>
+              <select id="f_early_registration" name="early_registration" class="field-input">
+                <option value="1" selected>Có (1)</option>
+                <option value="0">Không (0)</option>
+              </select>
+            </div>
+            <div class="field-item">
+              <label for="f_reg_days_before">Số ngày trước khai giảng <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="Chênh lệch giữa ngày đăng ký và ngày bắt đầu khóa học. Số âm (VD: -90) = đăng ký sớm 90 ngày; số dương = đăng ký trễ sau khai giảng.">i</span></label>
+              <input id="f_reg_days_before" name="reg_days_before" type="number" min="-400" max="100" value="-90"
+                class="field-input" required>
+              <span class="field-hint">VD: -90 = sớm 90 ngày</span>
+            </div>
+            <div class="field-item">
+              <label for="f_unregistered">Đã rút môn (unregistered) <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="1 nếu sinh viên đã hủy đăng ký / rút khỏi học phần trong kỳ; 0 nếu vẫn đang theo học bình thường.">i</span></label>
+              <select id="f_unregistered" name="unregistered" class="field-input">
+                <option value="0" selected>Chưa rút (0)</option>
+                <option value="1">Đã rút môn (1)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Assessments -->
+        <div class="sandbox-card" data-reveal>
+          <div class="sandbox-card-title">3. Điểm số &amp; kỷ luật nộp bài</div>
+          <p class="sandbox-card-sub">Thang điểm 0–100 (ngưỡng qua môn OULAD là 40 điểm).</p>
+          <div class="field-grid">
+            <div class="field-item">
+              <label for="f_avg_score">Điểm trung bình</label>
+              <input id="f_avg_score" name="avg_score" type="number" step="0.1" min="0" max="100" value="72"
+                class="field-input" required>
+            </div>
+            <div class="field-item">
+              <label for="f_min_score">Điểm thấp nhất</label>
+              <input id="f_min_score" name="min_score" type="number" step="0.1" min="0" max="100" value="58"
+                class="field-input" required>
+            </div>
+            <div class="field-item">
+              <label for="f_std_score">Độ lệch chuẩn điểm <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="Đo mức độ dao động phong độ giữa các bài kiểm tra. Giá trị nhỏ (< 8) = điểm ổn định; lớn (> 20) = điểm lên xuống thất thường.">i</span></label>
+              <input id="f_std_score" name="std_score" type="number" step="0.1" min="0" max="60" value="9.5"
+                class="field-input" required>
+            </div>
+            <div class="field-item">
+              <label for="f_avg_tma_score">Điểm TB bài TMA <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="Tutor-Marked Assessment: điểm trung bình các bài tự luận/bài tập lớn do giảng viên chấm (khác bài trắc nghiệm máy CMA).">i</span></label>
+              <input id="f_avg_tma_score" name="avg_tma_score" type="number" step="0.1" min="0" max="100" value="74"
+                class="field-input" required>
+            </div>
+            <div class="field-item">
+              <label for="f_n_submitted">Số bài đã nộp</label>
+              <input id="f_n_submitted" name="n_submitted" type="number" min="0" max="50" value="6" class="field-input"
+                required>
+            </div>
+            <div class="field-item">
+              <label for="f_n_late">Số bài nộp muộn</label>
+              <input id="f_n_late" name="n_late" type="number" min="0" max="50" value="0" class="field-input" required>
+            </div>
+            <div class="field-item">
+              <label for="f_avg_submit_delay">Độ trễ nộp bài TB (ngày) <span class="info-tip" tabindex="0" role="note"
+                  aria-label="Giải thích"
+                  data-tip="Chênh lệch trung bình giữa ngày nộp thực tế và deadline. Số âm (VD: -2.0) = nộp sớm hơn hạn 2 ngày; số dương = nộp trễ.">i</span></label>
+              <input id="f_avg_submit_delay" name="avg_submit_delay" type="number" step="0.1" value="-2.0"
+                class="field-input" required>
+              <span class="field-hint">Âm = nộp sớm hơn hạn</span>
+            </div>
+          </div>
+        </div>
+
+        </div><!-- /groupOulad -->
+
+        <!-- DATAMART 12 INVARIANT FEATURES (UCI Dropout / UCI Perf / Zero-Shot OOD) -->
+        <div id="groupDataMart" class="mode-hidden">
+          <div class="sandbox-card">
+            <div class="sandbox-card-title">1. Điểm số &amp; xu hướng học lực (Hệ 4)</div>
+            <p class="sandbox-card-sub">Thang điểm 0.0 – 4.0 sau chuẩn hóa Piecewise Alignment (ngưỡng qua môn = 2.0).</p>
+            <div class="field-grid">
+              <div class="field-item">
+                <label for="dm_gpa_current_semester">GPA học kỳ (0–4) <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Điểm trung bình học kỳ hiện tại quy đổi về thang 4. Mốc 2.0 tương ứng ngưỡng qua môn (10/20 ở UCI hoặc 40/100 ở OULAD).">i</span></label>
+                <input id="dm_gpa_current_semester" name="dm_gpa_current_semester" type="number" step="0.01" min="0" max="4" value="2.80" class="field-input">
+              </div>
+              <div class="field-item">
+                <label for="dm_cpa_cumulative_score">CPA tích lũy (0–4) <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Điểm trung bình chung tích lũy nhiều kỳ (VD: trung bình kỳ 1 và kỳ 2 ở UCI Dropout, hoặc G1–G3 ở UCI Perf) theo thang 4.">i</span></label>
+                <input id="dm_cpa_cumulative_score" name="dm_cpa_cumulative_score" type="number" step="0.01" min="0" max="4" value="2.70" class="field-input">
+              </div>
+              <div class="field-item">
+                <label for="dm_cpa_growth_delta">Độ tăng trưởng CPA <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Chênh lệch GPA kỳ hiện tại trừ kỳ trước ([-4, +4]). Số dương = tiến bộ; số âm = đang tụt dốc học lực.">i</span></label>
+                <input id="dm_cpa_growth_delta" name="dm_cpa_growth_delta" type="number" step="0.01" min="-4" max="4" value="0.10" class="field-input">
+              </div>
+              <div class="field-item">
+                <label for="dm_admission_score_norm">Điểm đầu vào chuẩn hóa <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Chuẩn hóa về [0, 1]: UCI Dropout = điểm tuyển sinh / 200; UCI Perf = (Medu + Fedu) / 8; OULAD = học vấn / 4.">i</span></label>
+                <input id="dm_admission_score_norm" name="dm_admission_score_norm" type="number" step="0.01" min="0" max="1" value="0.65" class="field-input">
+              </div>
+            </div>
+          </div>
+
+          <div class="sandbox-card">
+            <div class="sandbox-card-title">2. Tín chỉ, nợ môn &amp; học phí</div>
+            <p class="sandbox-card-sub">Các chỉ số học vụ cốt lõi phản ánh tiến độ và áp lực nợ đọng của sinh viên.</p>
+            <div class="field-grid">
+              <div class="field-item">
+                <label for="dm_credits_registered">Tín chỉ đăng ký <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Tổng số tín chỉ đăng ký trong kỳ (ở UCI quy đổi 1 môn ≈ 3 tín chỉ; thường từ 12–24 TC).">i</span></label>
+                <input id="dm_credits_registered" name="dm_credits_registered" type="number" min="0" max="120" value="18" class="field-input">
+              </div>
+              <div class="field-item">
+                <label for="dm_credit_completion_ratio">Tỷ lệ đậu tín chỉ (0–1) <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Số tín chỉ đạt chia cho tổng tín chỉ đăng ký. 1.0 = đậu hết; 0.0 = trượt toàn bộ môn trong kỳ.">i</span></label>
+                <input id="dm_credit_completion_ratio" name="dm_credit_completion_ratio" type="number" step="0.01" min="0" max="1" value="0.85" class="field-input">
+              </div>
+              <div class="field-item">
+                <label for="dm_cumulative_credit_debt">Tín chỉ nợ tích lũy <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Tổng số tín chỉ chưa đạt/nợ đọng. Ở đại học VN, nợ > 24 TC có nguy cơ buộc thôi học theo TT 08/2021.">i</span></label>
+                <input id="dm_cumulative_credit_debt" name="dm_cumulative_credit_debt" type="number" min="0" max="120" value="3" class="field-input">
+              </div>
+              <div class="field-item">
+                <label for="dm_failed_courses_count">Số môn rớt <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Số môn bị điểm F / chưa hoàn thành trong kỳ (hoặc thuộc tính failures ở UCI Perf).">i</span></label>
+                <input id="dm_failed_courses_count" name="dm_failed_courses_count" type="number" min="0" max="30" value="1" class="field-input">
+              </div>
+              <div class="field-item">
+                <label for="dm_tuition_debt_flag">Nợ học phí <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="1 nếu sinh viên đang nợ học phí quá hạn (đặc trưng mạnh nhất của UCI Dropout); 0 nếu đã đóng đủ.">i</span></label>
+                <select id="dm_tuition_debt_flag" name="dm_tuition_debt_flag" class="field-input">
+                  <option value="0" selected>Không nợ (0)</option>
+                  <option value="1">Đang nợ học phí (1)</option>
+                </select>
+              </div>
+              <div class="field-item">
+                <label for="dm_priority_flag">Diện hỗ trợ đặc biệt <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="1 nếu thuộc diện hỗ trợ đặc biệt/khuyết tật/chính sách ưu tiên; 0 nếu bình thường.">i</span></label>
+                <select id="dm_priority_flag" name="dm_priority_flag" class="field-input">
+                  <option value="0" selected>Không (0)</option>
+                  <option value="1">Có (1)</option>
+                </select>
+              </div>
+              <div class="field-item">
+                <label for="dm_academic_year_order">Sinh viên năm thứ <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Thứ tự năm học của sinh viên (1–8). Ở UCI gốc mặc định = 1 do không có trường năm học.">i</span></label>
+                <input id="dm_academic_year_order" name="dm_academic_year_order" type="number" min="1" max="8" value="1" class="field-input">
+              </div>
+              <div class="field-item">
+                <label for="dm_previous_academic_warnings">Số lần cảnh báo trước <span class="info-tip" tabindex="0" role="note" aria-label="Giải thích" data-tip="Số lần từng bị cảnh báo học vụ hoặc học lại trước đó.">i</span></label>
+                <input id="dm_previous_academic_warnings" name="dm_previous_academic_warnings" type="number" min="0" max="10" value="0" class="field-input">
+              </div>
+            </div>
+          </div>
+        </div><!-- /groupDataMart -->
+
+        <!-- Sticky Submit Controls -->
+        <div class="submit-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+            <div>
+              <label for="f_model_name"
+                style="display:block; font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Mô
+                hình chính</label>
+              <select id="f_model_name" class="field-input" style="padding:8px 12px; width:auto; min-width:190px;">
+                <option value="best" selected>Tự động (Tốt nhất theo bộ DL)</option>
+                <option value="lightgbm">LightGBM</option>
+                <option value="xgboost">XGBoost</option>
+                <option value="random_forest">Random Forest</option>
+                <option value="logistic_regression">Logistic Regression</option>
+              </select>
+            </div>
+            <div>
+              <label for="f_actual_label"
+                style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Nhãn
+                thực tế (tùy chọn) <span class="info-tip tip-right" tabindex="0" role="note" aria-label="Giải thích"
+                  data-tip="Nếu bạn đã biết kết quả thật của sinh viên này, hãy chọn ở đây để hệ thống tự đánh giá mô hình đoán đúng hay sai.">i</span></label>
+              <select id="f_actual_label" class="field-input" style="padding:8px 12px; width:auto; min-width:165px;">
+                <option value="">Không so sánh</option>
+                <option value="0">0 — Low (Thấp)</option>
+                <option value="1">1 — Medium (TB)</option>
+                <option value="2">2 — High (Cao)</option>
+                <option value="3">3 — Very High (Nguy cấp)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" id="sandboxSubmitBtn" class="predict-cta">Dự đoán</button>
+        </div>
+      </form>
+
+      <!-- RIGHT: PREDICTION RESULTS (Hidden until first prediction) -->
+      <aside class="results-sticky" aria-live="polite">
+        <div class="sandbox-card" id="sandboxResultCard">
+          <div id="sandboxResultContent">
+            <div id="sbRiskBanner" class="risk-banner">
+              <div class="risk-banner-top">
+                <div>
+                  <div
+                    style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">
+                    Kết quả từ <span id="sbModelUsed">LIGHTGBM</span>
+                  </div>
+                  <span id="sbRiskPill" class="risk-pill">LOW</span>
+                  <div id="sbVerifyWrap"></div>
+                </div>
+                <div class="confidence-box">
+                  <span class="confidence-val"><span id="sbConfidence">0</span>%</span>
+                  <span class="confidence-lbl">Độ tin cậy</span>
+                </div>
+              </div>
+              <p id="sbRecommendation" class="rec-text"></p>
+            </div>
+
+            <h4 style="font-size:0.875rem; text-transform:uppercase; color:var(--secondary); margin-bottom:12px;">Phân
+              phối xác suất 4 mức rủi ro</h4>
+            <div id="sbProbList" class="prob-list"></div>
+
+            <h4 style="font-size:0.875rem; text-transform:uppercase; color:var(--secondary); margin:20px 0 10px;">Đối
+              chiếu cả 4 mô hình trên mẫu này</h4>
+            <div style="overflow-x:auto;">
+              <table class="cmp-table">
+                <thead>
+                  <tr>
+                    <th>Mô hình</th>
+                    <th>Dự đoán</th>
+                    <th>Độ tin cậy</th>
+                    <th>F1 Macro</th>
+                    <th>AUC</th>
+                  </tr>
+                </thead>
+                <tbody id="sbCmpBody"></tbody>
+              </table>
+            </div>
+
+            <div id="resAnalysisArea" class="hidden"
+              style="margin-top:22px; padding-top:16px; border-top:1px dashed var(--border);">
+              <h4 style="font-size:0.875rem; text-transform:uppercase; color:var(--primary); margin-bottom:12px;">Phân
+                tích yếu tố tác động</h4>
+              <div id="resAnalysisContent" style="display:grid; gap:10px;"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const SANDBOX_RISK_COLORS = {
+      'Low': '#16a34a',
+      'Medium': '#d97706',
+      'High': '#ea580c',
+      'Very High': '#dc2626'
+    };
+
+    const MODE_NOTES = {
+      oulad: '<strong>OULAD (E-learning UK):</strong> Đang dùng bộ đặc trưng học tập &amp; đăng ký (17 trường; 6 trường log click VLE tự gán mức trung tính). Mô hình tốt nhất theo Val F1: <strong>{{ metrics_summary.best_model }}</strong>.',
+      uci_dropout: '<strong>UCI Dropout (ĐH tín chỉ Bồ Đào Nha — 4,424 SV):</strong> Dự đoán bằng 4 mô hình huấn luyện trực tiếp trên nhãn thực tế của UCI Dropout (<em>Low = Graduate, Medium = Enrolled, Very High = Dropout</em>; không có lớp High).',
+      uci_perf: '<strong>UCI Student Performance (Phổ thông — 1,044 học sinh):</strong> Dự đoán bằng 4 mô hình trên chuẩn DataMart 12 đặc trưng bất biến (4 tầng theo điểm G3: &lt;10, 10–12, 12–14, &ge;14).',
+      ood_from_oulad: '<strong>Zero-Shot OOD (Train OULAD → Blind Test UCI):</strong> Sử dụng 4 mô hình chỉ học từ <strong>OULAD</strong> với 12 đặc trưng bất biến để dự đoán mù sang hồ sơ trường mới (đo khả năng tổng quát hóa ngoài miền).'
+    };
+
+    let currentMode = 'oulad';
+
+    window.switchSandboxMode = function (mode, btn) {
+      currentMode = mode;
+      document.querySelectorAll('.sandbox-hero .eda-tab').forEach((t) => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      if (btn) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+      }
+      const note = document.getElementById('modeNote');
+      if (note) note.innerHTML = MODE_NOTES[mode] || '';
+
+      const isOulad = mode === 'oulad';
+      document.getElementById('groupOulad').classList.toggle('mode-hidden', !isOulad);
+      document.getElementById('groupDataMart').classList.toggle('mode-hidden', isOulad);
+
+      // Re-center form cleanly when switching dataset mode
+      const layout = document.getElementById('sandboxLayout');
+      if (layout) layout.classList.add('is-centered');
+    };
+
+    function collectOuladFeatures() {
+      const form = document.getElementById('sandboxForm');
+      const intFields = [
+        'gender_num', 'imd_band_num', 'education_num', 'age_num', 'disability_num',
+        'num_of_prev_attempts', 'studied_credits', 'early_registration', 'reg_days_before',
+        'unregistered', 'total_clicks', 'active_days', 'max_clicks_day', 'n_resources',
+        'n_submitted', 'n_late'
+      ];
+      const floatFields = [
+        'avg_clicks_day', 'click_density', 'avg_score', 'min_score',
+        'std_score', 'avg_tma_score', 'avg_submit_delay'
+      ];
+      const features = {};
+      intFields.forEach((f) => {
+        const el = form.elements[f];
+        if (el && el.value !== '') {
+          const parsed = parseInt(el.value, 10);
+          if (!Number.isNaN(parsed)) features[f] = parsed;
+        }
+      });
+      floatFields.forEach((f) => {
+        const el = form.elements[f];
+        if (el && el.value !== '') {
+          const parsed = parseFloat(el.value);
+          if (!Number.isNaN(parsed)) features[f] = parsed;
+        }
+      });
+      return features;
+    }
+
+    function collectDataMartFeatures() {
+      const valNum = (id, isInt) => {
+        const el = document.getElementById('dm_' + id);
+        if (!el || el.value === '') return 0;
+        return isInt ? (parseInt(el.value, 10) || 0) : (parseFloat(el.value) || 0);
+      };
+      return {
+        academic_year_order: valNum('academic_year_order', true),
+        admission_score_norm: valNum('admission_score_norm', false),
+        priority_flag: valNum('priority_flag', true),
+        credits_registered: valNum('credits_registered', true),
+        credit_completion_ratio: valNum('credit_completion_ratio', false),
+        cumulative_credit_debt: valNum('cumulative_credit_debt', true),
+        gpa_current_semester: valNum('gpa_current_semester', false),
+        cpa_cumulative_score: valNum('cpa_cumulative_score', false),
+        cpa_growth_delta: valNum('cpa_growth_delta', false),
+        failed_courses_count: valNum('failed_courses_count', true),
+        tuition_debt_flag: valNum('tuition_debt_flag', true),
+        previous_academic_warnings: valNum('previous_academic_warnings', true)
+      };
+    }
+
+    function renderDataMartAnalysis(features) {
+      const area = document.getElementById('resAnalysisArea');
+      const content = document.getElementById('resAnalysisContent');
+      if (!area || !content) return;
+      area.classList.remove('hidden');
+      content.innerHTML = '';
+
+      const items = [];
+      const gpa = Number(features.gpa_current_semester || 0);
+      items.push({
+        title: 'GPA học kỳ',
+        value: `${gpa.toFixed(2)} / 4.00`,
+        pct: Math.min(100, Math.max(0, (gpa / 4) * 100)),
+        type: gpa < 2.0 ? 'danger' : (gpa < 2.5 ? 'warning' : 'success'),
+        text: gpa < 2.0 ? 'Dưới ngưỡng qua môn chuẩn (2.0) — kéo rủi ro tăng mạnh.' : (gpa < 2.5 ? 'Mức trung bình, cần theo dõi sát.' : 'Năng lực học kỳ an toàn.')
+      });
+
+      const ratio = Number(features.credit_completion_ratio || 0);
+      items.push({
+        title: 'Tỷ lệ hoàn thành tín chỉ',
+        value: `${(ratio * 100).toFixed(0)}%`,
+        pct: Math.min(100, Math.max(0, ratio * 100)),
+        type: ratio < 0.5 ? 'danger' : (ratio < 0.8 ? 'warning' : 'success'),
+        text: ratio < 0.5 ? 'Hoàn thành dưới 50% tín chỉ đăng ký.' : (ratio < 0.8 ? 'Có môn chưa đạt cần học bù.' : 'Tiến độ tích lũy tín chỉ tốt.')
+      });
+
+      if (features.tuition_debt_flag === 1) {
+        items.push({
+          title: 'Tình trạng học phí',
+          value: 'Đang nợ',
+          pct: 90,
+          type: 'danger',
+          text: 'Nợ học phí là yếu tố rủi ro bỏ học nổi bật nhất ở môi trường đại học tín chỉ (UCI Dropout).'
+        });
+      }
+
+      if (features.failed_courses_count > 0) {
+        items.push({
+          title: 'Số môn rớt',
+          value: `${features.failed_courses_count} môn`,
+          pct: Math.min(100, features.failed_courses_count * 25),
+          type: features.failed_courses_count >= 2 ? 'danger' : 'warning',
+          text: 'Lịch sử rớt môn làm gia tăng nguy cơ cảnh báo học vụ.'
+        });
+      }
+
+      items.forEach((item) => {
+        const div = document.createElement('div');
+        const levelLabel = item.type === 'danger' ? 'Nguy cơ cao' : (item.type === 'warning' ? 'Cần lưu ý' : 'Ổn định');
+        div.className = 'impact-row';
+        div.innerHTML = `
+          <div class="impact-header">
+            <span class="impact-label">${item.title} · ${item.value}</span>
+            <span class="impact-badge ${item.type}">${levelLabel}</span>
+          </div>
+          <div class="impact-track">
+            <div class="impact-fill ${item.type}" style="width: ${item.pct}%"></div>
+          </div>
+          <p class="impact-note">${item.text}</p>
+        `;
+        content.appendChild(div);
+      });
+    }
+
+    document.getElementById('sandboxForm').addEventListener('submit', runSandboxPrediction);
+
+    async function runSandboxPrediction(event) {
+      event.preventDefault();
+      const btn = document.getElementById('sandboxSubmitBtn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Đang suy luận...';
+
+      const actualRaw = document.getElementById('f_actual_label').value;
+      const isOulad = currentMode === 'oulad';
+      const url = isOulad ? '/api/v1/student/predict-sandbox' : '/api/v1/student/predict-sandbox-datamart';
+      const payload = isOulad
+        ? {
+            features: collectOuladFeatures(),
+            model_name: document.getElementById('f_model_name').value,
+            actual_risk_level: actualRaw === '' ? null : parseInt(actualRaw, 10)
+          }
+        : {
+            dataset_mode: currentMode,
+            features: collectDataMartFeatures(),
+            model_name: document.getElementById('f_model_name').value,
+            actual_risk_level: actualRaw === '' ? null : parseInt(actualRaw, 10)
+          };
+
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.detail || 'Dự đoán thất bại');
+        }
+        renderSandboxResult(data);
+      } catch (err) {
+        if (typeof showToast === 'function') {
+          showToast('Lỗi dự đoán', err.message, 'error');
+        } else {
+          alert(err.message);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+  function renderSandboxResult(data) {
+    const p = data.primary;
+    const layout = document.getElementById('sandboxLayout');
+    if (layout) layout.classList.remove('is-centered');
+
+    const color = SANDBOX_RISK_COLORS[p.risk_label] || '#c8102e';
+    const banner = document.getElementById('sbRiskBanner');
+    banner.style.borderLeftColor = color;
+    document.getElementById('sbModelUsed').textContent = p.model_display || p.model_used;
+    const pill = document.getElementById('sbRiskPill');
+    pill.textContent = `${p.risk_label} (Level ${p.risk_level})`;
+    pill.style.background = color;
+    document.getElementById('sbConfidence').textContent = Number(p.confidence).toFixed(2);
+    document.getElementById('sbRecommendation').textContent = p.recommendation;
+
+    const verifyWrap = document.getElementById('sbVerifyWrap');
+    if (data.is_correct === true) {
+      verifyWrap.innerHTML = `<span class="verify-badge correct">Khớp nhãn thực tế (Level ${data.actual_risk_level})</span>`;
+    } else if (data.is_correct === false) {
+      verifyWrap.innerHTML = `<span class="verify-badge wrong">Lệch nhãn thực tế (Thực tế: ${data.actual_risk_level} · Dự đoán: ${p.risk_level})</span>`;
+    } else {
+      verifyWrap.innerHTML = '';
+    }
+
+    // Probability bars
+    const probList = document.getElementById('sbProbList');
+    probList.innerHTML = '';
+    ['Low', 'Medium', 'High', 'Very High'].forEach((label) => {
+      const val = Number((p.probabilities && p.probabilities[label]) || 0);
+      const row = document.createElement('div');
+      row.innerHTML = `
+        <div class="prob-row-top">
+          <span>${label}</span>
+          <span>${val.toFixed(2)}%</span>
+        </div>
+        <div class="prob-track">
+          <div class="prob-fill" style="width:${val}%; background:${SANDBOX_RISK_COLORS[label]};"></div>
+        </div>
+      `;
+      probList.appendChild(row);
+    });
+
+    // Comparison table across 4 models
+    const tbody = document.getElementById('sbCmpBody');
+    tbody.innerHTML = '';
+    data.comparison.forEach((row) => {
+      const tr = document.createElement('tr');
+      if (row.model_key === p.model_key) tr.className = 'is-primary';
+      const bm = row.benchmark_metrics || {};
+      const f1Val = bm.test_f1 !== undefined ? `${(bm.test_f1 * 100).toFixed(2)}%` : (bm.f1_macro !== undefined ? `${(bm.f1_macro * 100).toFixed(2)}%` : '—');
+      const aucVal = bm.test_auc !== undefined ? `${(bm.test_auc * 100).toFixed(2)}%` : (bm.auc !== undefined ? `${(bm.auc * 100).toFixed(2)}%` : '—');
+      tr.innerHTML = `
+        <td><strong>${row.model_display}</strong></td>
+        <td><span class="mini-risk-dot" style="background:${SANDBOX_RISK_COLORS[row.risk_label]};"></span>${row.risk_label}</td>
+        <td>${Number(row.confidence).toFixed(2)}%</td>
+        <td>${f1Val}</td>
+        <td>${aucVal}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Mini SHAP impact breakdown (khác nhau giữa OULAD và DataMart 12 đặc trưng)
+    if (currentMode === 'oulad') {
+      if (typeof renderAnalysis === 'function') {
+        renderAnalysis(data.features);
+      }
+    } else {
+      renderDataMartAnalysis(data.features);
+    }
+
+    if (window.innerWidth <= 1024) {
+      document.getElementById('sandboxResultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      document.querySelector('.sandbox-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  })();
+</script>
+{% endblock %}

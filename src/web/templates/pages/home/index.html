@@ -11,20 +11,21 @@
   }
 
   .hero-title {
+    font-family: var(--font-display);
     font-size: var(--text-5xl);
-    font-weight: 900;
+    font-weight: 800;
     margin-bottom: 22px;
-    line-height: 1.13;
-    letter-spacing: -1.5px;
+    line-height: 1.22;
+    letter-spacing: -0.025em;
   }
 
   .hero-desc {
     font-size: var(--text-lg);
     color: var(--text-dim);
-    max-width: 820px;
-    margin: 0 auto 40px;
-    line-height: 1.75;
-    font-weight: 500;
+    max-width: 720px;
+    margin: 0 auto var(--space-10);
+    line-height: 1.65;
+    font-weight: 400;
   }
 
   .step-panel {
@@ -126,14 +127,14 @@
 
   /* Story bridge paragraph */
   .story-bridge {
-    max-width: 820px;
-    margin: 0 auto 48px;
-    font-size: 1.0rem;
+    max-width: 740px;
+    margin: 0 auto var(--space-12);
+    font-size: var(--text-lg);
     color: var(--text-dim);
-    line-height: 1.8;
-    font-weight: 500;
+    line-height: 1.65;
+    font-weight: 400;
     text-align: center;
-    padding: 0 20px;
+    padding: 0 var(--space-4);
   }
 
   /* Sample data buttons — text-based, no emoji */
@@ -310,17 +311,19 @@
 
 {% block content %}
 <!-- ── HERO ──────────────────────────────────────────────── -->
-<section class="hero" id="hero"
-  style="padding: 80px 0 60px; background: linear-gradient(180deg, #fff2f4 0%, #fffafd 60%, #ffffff 100%); text-align: center; position: relative; border-bottom: 1px solid var(--border);">
+<section class="hero hero-ambient" id="hero"
+  style="padding: 88px 0 68px; background: linear-gradient(180deg, #fff2f4 0%, #fffafd 60%, #ffffff 100%); text-align: center; position: relative; border-bottom: 1px solid var(--border);">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="hero-glow-orb" aria-hidden="true"></div>
 
   <div class="container" style="max-width:1200px;margin:0 auto;padding:0 20px;position:relative;z-index:5;">
-    <h1 class="hero-title">Phân Tầng Rủi Ro <span style="color: var(--primary);">Học Tập Sinh Viên</span></h1>
-    <p class="hero-desc">Ứng dụng trí tuệ nhân tạo chuyên sâu giúp nhận diện sớm các sinh viên có nguy cơ bỏ học hoặc
+    <h1 class="hero-title hero-enter" style="--delay: 40ms;">Phân Tầng Rủi Ro <span style="color: var(--primary);">Học Tập Sinh Viên</span></h1>
+    <p class="hero-desc hero-enter" style="--delay: 140ms;">Ứng dụng trí tuệ nhân tạo chuyên sâu giúp nhận diện sớm các sinh viên có nguy cơ bỏ học hoặc
       trượt môn, đồng thời đề xuất giải pháp can thiệp kịp thời.</p>
 
     {% if user %}
     <!-- Student Search (Official) -->
-    <div class="search-container" style="max-width:780px;margin:0 auto 16px;position:relative;padding:0 20px;">
+    <div class="search-container hero-enter" style="--delay: 240ms; max-width:780px;margin:0 auto 16px;position:relative;padding:0 20px;">
       <h3
         style="text-align:center;margin-bottom:12px;color:var(--secondary);font-size:1.0rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;">
         Tra cứu rủi ro học tập chính thức</h3>
@@ -349,74 +352,75 @@
     </div>
     {% else %}
     <!-- Prompt to Log In -->
-    <div style="max-width:600px; margin:0 auto; padding:0 20px;">
-      <p style="color:var(--text-dim); font-size:0.95rem; margin-bottom:20px; font-weight:500;">
+    <div class="hero-enter" style="--delay: 240ms; max-width:600px; margin:0 auto; padding:0 var(--space-4);">
+      <p style="color:var(--text-dim); font-size:var(--text-base); margin-bottom:var(--space-6); font-weight:400; line-height:1.6;">
         Vui lòng đăng nhập bằng tài khoản Cố vấn (Lecturer) hoặc Sinh viên (Student) để sử dụng chức năng tra cứu và quản lý rủi ro học tập.
       </p>
-      <button onclick="toggleLoginModal()" class="search-btn" 
-        style="background:var(--primary); color:white; border:none; padding:12px 32px; border-radius:8px; font-weight:800; cursor:pointer; text-transform:uppercase; font-size:0.9rem; letter-spacing:0.5px;">
-        Đăng nhập hệ thống
-      </button>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+        <a href="/sandbox" class="model-banner-cta">Thử nghiệm dự đoán ngay</a>
+        <button onclick="toggleLoginModal()" class="search-btn"
+          style="background:white; color:var(--primary); border:1.5px solid var(--primary); padding:13px 28px; border-radius:8px; font-weight:700; cursor:pointer; text-transform:uppercase; font-size:var(--text-sm); letter-spacing:0.04em;">
+          Đăng nhập hệ thống
+        </button>
+      </div>
     </div>
     {% endif %}
   </div>
 </section>
 
 <!-- ── KPI STATS ──────────────────────────────────────────── -->
-<section class="section" style="padding:80px 0;background:white;position:relative;z-index:12;">
-  <div class="container" style="max-width:1200px;margin:0 auto;padding:0 20px;">
-    <p class="story-bridge">
-      Mô hình LightGBM của RiskSight được huấn luyện
-      với hơn 32,000 sinh viên, cho thấy hiệu suất vượt trội so với các thuật toán truyền thống trong bài toán phân loại
-      rủi ro học tập đa lớp.
+<section class="section" style="padding:var(--section-py) 0;background:white;position:relative;z-index:12;">
+  <div class="container" style="max-width:1200px;margin:0 auto;padding:0 var(--space-6);">
+    {% set best_name = metrics_summary.best_model %}
+    {% set best_m = metrics_summary.models[best_name] %}
+    {% set best_acc = ((best_m.test_accuracy if best_m.test_accuracy is defined else best_m.accuracy) or 0) * 100 %}
+    {% set best_f1 = ((best_m.test_f1 if best_m.test_f1 is defined else best_m.f1_macro) or 0) * 100 %}
+    {% set best_auc = ((best_m.test_auc if best_m.test_auc is defined else best_m.auc) or 0) * 100 %}
+    <p class="story-bridge" data-reveal>
+      Hệ thống đối sánh công bằng cả 4 mô hình Học máy (tự động chọn <strong>{{ best_name }}</strong> theo điểm F1-Macro cao nhất),
+      kết hợp mở rộng chuẩn hóa trên <strong>Master DataMart 34.253 mẫu</strong> (OULAD, UCI Dropout, UCI Student Performance).
     </p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:var(--space-6);">
 
-      <div class="stat-card"
-        style="background:white;border:1px solid var(--border);padding:16px;border-radius:var(--radius-sm);text-align:center;box-shadow:var(--shadow-sm);border-top:3px solid var(--primary);">
-        <div
-          style="font-size:2.4rem;font-weight:900;color:var(--primary);margin-bottom:8px;font-family:'Plus Jakarta Sans',sans-serif;">
-          93.00%</div>
+      <div class="stat-card spotlight-card" data-reveal="scale" style="--reveal-delay: 0ms; background:white;border:1px solid var(--border);padding:var(--space-8) var(--space-6);border-radius:var(--radius-xl);text-align:center;box-shadow:var(--shadow-sm);border-top:3px solid var(--primary);">
+        <div class="num-display" data-count="{{ '%.2f'|format(best_acc) }}" data-decimals="2" data-suffix="%"
+          style="font-size:2.5rem;color:var(--primary);margin-bottom:var(--space-3);">
+          {{ "%.2f"|format(best_acc) }}%</div>
         <h4
-          style="font-size:0.9rem;font-weight:800;color:var(--secondary);text-transform:uppercase;margin-bottom:10px;letter-spacing:0.5px;">
+          style="font-size:var(--text-sm);font-weight:700;color:var(--secondary);text-transform:uppercase;margin-bottom:var(--space-2);letter-spacing:0.04em;">
           Độ chính xác (Accuracy)</h4>
-        <p style="font-size:0.83rem;color:var(--text-dim);line-height:1.6;margin:0;font-weight:500;">Hiệu suất dự báo
-          rủi ro học tập vượt trội của thuật toán LightGBM tối ưu trên bộ dữ liệu kiểm thử OULAD.</p>
+        <p style="font-size:var(--text-sm);color:var(--text-dim);line-height:1.6;margin:0;font-weight:400;">Hiệu suất trên tập kiểm thử của mô hình tốt nhất ({{ best_name }}), chọn tự động qua đối sánh 4 thuật toán.</p>
       </div>
 
-      <div class="stat-card"
-        style="background:white;border:1px solid var(--border);padding:16px;border-radius:var(--radius-sm);text-align:center;box-shadow:var(--shadow-sm);border-top:3px solid var(--border);">
-        <div
-          style="font-size:2.4rem;font-weight:900;color:var(--text-dim);margin-bottom:8px;font-family:'Plus Jakarta Sans',sans-serif;">
-          84.45%</div>
+      <div class="stat-card spotlight-card" data-reveal="scale" style="--reveal-delay: 90ms; background:white;border:1px solid var(--border);padding:var(--space-8) var(--space-6);border-radius:var(--radius-xl);text-align:center;box-shadow:var(--shadow-sm);border-top:3px solid var(--border);">
+        <div class="num-display" data-count="{{ '%.2f'|format(best_f1) }}" data-decimals="2" data-suffix="%"
+          style="font-size:2.5rem;color:var(--text-dim);margin-bottom:var(--space-3);">
+          {{ "%.2f"|format(best_f1) }}%</div>
         <h4
-          style="font-size:0.9rem;font-weight:800;color:var(--secondary);text-transform:uppercase;margin-bottom:10px;letter-spacing:0.5px;">
-          Độ đo F1-Score</h4>
-        <p style="font-size:0.83rem;color:var(--text-dim);line-height:1.6;margin:0;font-weight:500;">Cân bằng tối ưu
-          giữa việc tránh bỏ sót sinh viên có nguy cơ thực tế và hạn chế cảnh báo sai lệch.</p>
+          style="font-size:var(--text-sm);font-weight:700;color:var(--secondary);text-transform:uppercase;margin-bottom:var(--space-2);letter-spacing:0.04em;">
+          Độ đo F1-Score (Macro)</h4>
+        <p style="font-size:var(--text-sm);color:var(--text-dim);line-height:1.6;margin:0;font-weight:400;">Cân bằng tối ưu giữa tránh bỏ sót sinh viên nguy cơ và hạn chế cảnh báo sai trên cả 4 tầng.</p>
       </div>
 
-      <div class="stat-card"
-        style="background:white;border:1px solid var(--border);padding:16px;border-radius:var(--radius-sm);text-align:center;box-shadow:var(--shadow-sm);border-top:3px solid var(--secondary);">
-        <div
-          style="font-size:2.4rem;font-weight:900;color:var(--secondary);margin-bottom:8px;font-family:'Plus Jakarta Sans',sans-serif;">
-          98.87%</div>
+      <div class="stat-card spotlight-card" data-reveal="scale" style="--reveal-delay: 180ms; background:white;border:1px solid var(--border);padding:var(--space-8) var(--space-6);border-radius:var(--radius-xl);text-align:center;box-shadow:var(--shadow-sm);border-top:3px solid var(--secondary);">
+        <div class="num-display" data-count="{{ '%.2f'|format(best_auc) }}" data-decimals="2" data-suffix="%"
+          style="font-size:2.5rem;color:var(--secondary);margin-bottom:var(--space-3);">
+          {{ "%.2f"|format(best_auc) }}%</div>
         <h4
-          style="font-size:0.9rem;font-weight:800;color:var(--secondary);text-transform:uppercase;margin-bottom:10px;letter-spacing:0.5px;">
+          style="font-size:var(--text-sm);font-weight:700;color:var(--secondary);text-transform:uppercase;margin-bottom:var(--space-2);letter-spacing:0.04em;">
           Chỉ số AUC-ROC</h4>
-        <p style="font-size:0.83rem;color:var(--text-dim);line-height:1.6;margin:0;font-weight:500;">Khả năng phân tách
+        <p style="font-size:var(--text-sm);color:var(--text-dim);line-height:1.6;margin:0;font-weight:400;">Khả năng phân tách
           xuất sắc giữa các mức rủi ro, hỗ trợ phân loại sinh viên chính xác tiệm cận tuyệt đối.</p>
       </div>
 
-      <div class="stat-card"
-        style="background:white;border:1px solid var(--border);padding:16px;border-radius:var(--radius-sm);text-align:center;box-shadow:var(--shadow-sm);border-top:3px solid var(--green);">
-        <div
-          style="font-size:2.4rem;font-weight:900;color:var(--green);margin-bottom:8px;font-family:'Plus Jakarta Sans',sans-serif;">
+      <div class="stat-card spotlight-card" data-reveal="scale" style="--reveal-delay: 270ms; background:white;border:1px solid var(--border);padding:var(--space-8) var(--space-6);border-radius:var(--radius-xl);text-align:center;box-shadow:var(--shadow-sm);border-top:3px solid var(--green);">
+        <div class="num-display" data-count="60" data-decimals="0" data-prefix="Day "
+          style="font-size:2.5rem;color:var(--green);margin-bottom:var(--space-3);">
           Day 60</div>
         <h4
-          style="font-size:0.9rem;font-weight:800;color:var(--secondary);text-transform:uppercase;margin-bottom:10px;letter-spacing:0.5px;">
+          style="font-size:var(--text-sm);font-weight:700;color:var(--secondary);text-transform:uppercase;margin-bottom:var(--space-2);letter-spacing:0.04em;">
           Mốc can thiệp sớm</h4>
-        <p style="font-size:0.83rem;color:var(--text-dim);line-height:1.6;margin:0;font-weight:500;">Thời điểm ngày thứ
+        <p style="font-size:var(--text-sm);color:var(--text-dim);line-height:1.6;margin:0;font-weight:400;">Thời điểm ngày thứ
           60 của học kỳ — mô hình đưa ra dự báo để cố vấn kịp thời hỗ trợ sinh viên.</p>
       </div>
 
@@ -428,53 +432,53 @@
 
 <!-- ── HOW IT WORKS ──────────────────────────────────────── -->
 <section class="section"
-  style="padding:85px 0;background:#fbfbfb;border-top:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0;">
-  <div class="container" style="max-width:1200px;margin:0 auto;padding:0 20px;">
-    <div class="section-header" style="text-align:center;margin-bottom:24px;">
-      <h2 class="section-title" style="font-size:2.0rem;font-weight:900;color:var(--secondary);margin-bottom:12px;">Quy
+  style="padding:var(--section-py) 0;background:#fbfbfb;border-top:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0;">
+  <div class="container" style="max-width:1200px;margin:0 auto;padding:0 var(--space-6);">
+    <div class="section-header" data-reveal style="text-align:center;margin-bottom:var(--space-6);">
+      <h2 class="section-title" style="font-size:var(--text-4xl);font-weight:800;color:var(--secondary);margin-bottom:var(--space-3);">Quy
         Trình Hoạt Động Của <span style="color:var(--primary);">RiskSight</span></h2>
     </div>
-    <p class="story-bridge" style="margin-bottom:52px;">
+    <p class="story-bridge" data-reveal style="--reveal-delay: 80ms; margin-bottom:var(--space-12);">
       Từ dữ liệu hành vi học tập số đến cảnh báo rủi ro cụ thể — RiskSight vận hành qua ba giai đoạn liên tiếp, mỗi giai
       đoạn đều có thể giải thích được bằng ngôn ngữ tự nhiên, không phải hộp đen.
     </p>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:36px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:var(--space-6);">
 
-      <div style="display:flex;gap:18px;text-align:left;">
-        <div
-          style="flex-shrink:0;width:56px;height:56px;border-radius:16px;background:var(--bg-subtle);color:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;">
+      <div class="workflow-step spotlight-card" data-reveal style="--reveal-delay: 0ms; display:flex;gap:var(--space-5);text-align:left;padding:var(--space-6);border-radius:10px;background:white;border:1px solid var(--border);">
+        <div class="step-index-badge"
+          style="flex-shrink:0;width:56px;height:56px;border-radius:14px;background:var(--bg-subtle);color:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:800;">
           01</div>
         <div>
-          <h3 style="font-size:1.15rem;font-weight:800;color:var(--secondary);margin-bottom:10px;">Thu Thập Tương Tác Số
+          <h3 style="font-size:var(--text-lg);font-weight:700;color:var(--secondary);margin-bottom:var(--space-2);">Thu Thập Tương Tác Số
           </h3>
-          <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.65;margin:0;font-weight:500;">Tự động ghi nhận
+          <p style="font-size:var(--text-sm);color:var(--text-dim);line-height:1.65;margin:0;font-weight:400;">Tự động ghi nhận
             và chuẩn hóa các tương tác trực tuyến (VLE Clicks), lịch sử học tập và tình hình chuyên cần nộp bài kiểm tra
             đánh giá hàng tuần của sinh viên.</p>
         </div>
       </div>
 
-      <div style="display:flex;gap:18px;text-align:left;">
-        <div
-          style="flex-shrink:0;width:56px;height:56px;border-radius:16px;background:var(--bg-subtle);color:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;">
+      <div class="workflow-step spotlight-card" data-reveal style="--reveal-delay: 110ms; display:flex;gap:var(--space-5);text-align:left;padding:var(--space-6);border-radius:10px;background:white;border:1px solid var(--border);">
+        <div class="step-index-badge"
+          style="flex-shrink:0;width:56px;height:56px;border-radius:14px;background:var(--bg-subtle);color:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:800;">
           02</div>
         <div>
-          <h3 style="font-size:1.15rem;font-weight:800;color:var(--secondary);margin-bottom:10px;">Dự Báo AI Phân Tầng
+          <h3 style="font-size:var(--text-lg);font-weight:700;color:var(--secondary);margin-bottom:var(--space-2);">Dự Báo AI Phân Tầng
           </h3>
-          <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.65;margin:0;font-weight:500;">Mô hình LightGBM
+          <p style="font-size:var(--text-sm);color:var(--text-dim);line-height:1.65;margin:0;font-weight:400;">Mô hình LightGBM
             tối ưu phân tích các hành vi học tập đa chiều, tính toán rủi ro và phân nhóm sinh viên vào 4 tầng: Thấp,
             Trung bình, Cao và Nguy cấp.</p>
         </div>
       </div>
 
-      <div style="display:flex;gap:18px;text-align:left;">
-        <div
-          style="flex-shrink:0;width:56px;height:56px;border-radius:16px;background:var(--bg-subtle);color:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;">
+      <div class="workflow-step spotlight-card" data-reveal style="--reveal-delay: 220ms; display:flex;gap:var(--space-5);text-align:left;padding:var(--space-6);border-radius:10px;background:white;border:1px solid var(--border);">
+        <div class="step-index-badge"
+          style="flex-shrink:0;width:56px;height:56px;border-radius:14px;background:var(--bg-subtle);color:var(--secondary);display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:800;">
           03</div>
         <div>
-          <h3 style="font-size:1.15rem;font-weight:800;color:var(--secondary);margin-bottom:10px;">Khuyến Nghị Can Thiệp
+          <h3 style="font-size:var(--text-lg);font-weight:700;color:var(--secondary);margin-bottom:var(--space-2);">Khuyến Nghị Can Thiệp
           </h3>
-          <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.65;margin:0;font-weight:500;">Hệ thống chủ
+          <p style="font-size:var(--text-sm);color:var(--text-dim);line-height:1.65;margin:0;font-weight:400;">Hệ thống chủ
             động đưa ra cảnh báo chi tiết gửi tới Cố vấn học tập, đồng thời gợi ý lộ trình và giải pháp học tập phù hợp
             để cải thiện kết quả trước kỳ thi.</p>
         </div>
@@ -515,7 +519,7 @@
           <p
             style="margin:0 0 14px;font-weight:700;color:var(--text-dim);font-size:0.93rem;display:flex;align-items:center;gap:5px;">
             <span id="resRiskBullet">●</span> Độ tin cậy dự báo của AI:
-            <strong style="color:var(--secondary);font-size:1.02rem;font-family:'Plus Jakarta Sans',sans-serif;"><span
+            <strong style="color:var(--secondary);font-size:1.02rem;font-family:var(--font-display);font-variant-numeric:tabular-nums;"><span
                 id="resConfidence">0</span>%</strong>
           </p>
           <div id="resRecommendationBox"
@@ -558,10 +562,10 @@
 </div>
 
 <!-- ── MODEL BANNER ───────────────────────────────────── -->
-<section class="section" style="background: #ffffff; padding: 64px 0; border-top: 1px solid var(--border);">
-  <div class="container" style="max-width:960px; margin: 0 auto; padding: 0 20px;">
-    <div
-      style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%); border-radius: 16px; padding: 40px; text-align: center; box-shadow: var(--shadow); border: 1px solid rgba(200, 16, 46, 0.1); position: relative; overflow: hidden;">
+<section class="section" style="background: #ffffff; padding: var(--section-py) 0; border-top: 1px solid var(--border);">
+  <div class="container" style="max-width:960px; margin: 0 auto; padding: 0 var(--space-6);">
+    <div class="spotlight-card" data-reveal="scale"
+      style="background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%); border-radius: 16px; padding: var(--space-12) var(--space-10); text-align: center; box-shadow: var(--shadow); border: 1px solid rgba(200, 16, 46, 0.1); position: relative; overflow: hidden;">
       <div
         style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(200, 16, 46, 0.04); border-radius: 50%; filter: blur(30px); pointer-events: none;">
       </div>
@@ -569,22 +573,19 @@
         style="position: absolute; bottom: -50px; left: -50px; width: 150px; height: 150px; background: rgba(200, 16, 46, 0.04); border-radius: 50%; filter: blur(30px); pointer-events: none;">
       </div>
 
-      <span class="hero-badge" style="background: var(--primary-soft); color: var(--primary); margin-bottom: 16px;">Đánh
+      <span class="hero-badge" style="background: var(--primary-soft); color: var(--primary); margin-bottom: var(--space-4);">Đánh
         Giá Mô Hình &amp; Thuật Toán</span>
       <h3
-        style="color: var(--secondary); font-size: 1.8rem; font-weight: 800; margin-bottom: 16px; font-family: 'Plus Jakarta Sans', sans-serif;">
+        style="color: var(--secondary); font-size: var(--text-3xl); font-weight: 800; margin-bottom: var(--space-4); font-family: var(--font-display);">
         Kiến Trúc Học Máy &amp; Chỉ Số Khoa Học</h3>
       <p
-        style="color: var(--text-dim); font-size: 0.95rem; line-height: 1.7; max-width: 680px; margin: 0 auto 28px; font-weight: 500;">
+        style="color: var(--text-dim); font-size: var(--text-base); line-height: 1.65; max-width: 680px; margin: 0 auto var(--space-8); font-weight: 400;">
         Chúng tôi đã nghiên cứu, thử nghiệm đối sánh 4 mô hình học máy (LightGBM, XGBoost, Random Forest, Logistic
         Regression) và áp dụng giải pháp cân bằng lớp SMOTE. Khám phá toàn bộ cơ chế hoạt động, ma trận nhầm lẫn và
         đường cong hiệu năng chi tiết tại trang chuyên biệt.
       </p>
       <div>
-        <a href="/model"
-          style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; background: var(--primary); color: white; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.8px; transition: all 0.3s; box-shadow: 0 4px 14px rgba(200, 16, 46, 0.25);"
-          onmouseover="this.style.background='var(--primary-dark)'; this.style.transform='translateY(-1px)';"
-          onmouseout="this.style.background='var(--primary)'; this.style.transform='translateY(0)';">
+        <a href="/model" class="model-banner-cta">
           Xem Chi Tiết Đánh Giá Mô Hình
         </a>
       </div>
@@ -619,72 +620,5 @@
       btn.addEventListener('click', createRipple);
     });
   });
-
-  /* ── Prediction button with loading state ─────────────── */
-  function handlePredictionClick(event) {
-    createRipple(event);
-    const btn = document.getElementById('submitPredictionBtn');
-    btn.classList.add('loading');
-    const textEl = btn.querySelector('.btn-text');
-    const originalText = textEl.textContent;
-    textEl.textContent = 'ĐANG PHÂN TÍCH...';
-
-    // Call the actual prediction, then reset state
-    try {
-      const result = submitGuestPrediction(event);
-      if (result && typeof result.finally === 'function') {
-        result.finally(() => resetPredictionBtn(btn, textEl, originalText));
-      } else {
-        // sync call — reset after a short delay
-        setTimeout(() => resetPredictionBtn(btn, textEl, originalText), 1800);
-      }
-    } catch (e) {
-      resetPredictionBtn(btn, textEl, originalText);
-    }
-  }
-
-  function resetPredictionBtn(btn, textEl, originalText) {
-    btn.classList.remove('loading');
-    textEl.textContent = originalText;
-  }
-
-  /* ── Sample data filler ───────────────────────────────── */
-  function fillSampleData(type) {
-    const form = document.getElementById('guestForm');
-    if (type === 'excellent') {
-      form.num_of_prev_attempts.value = "0";
-      form.avg_score.value = "85";
-      form.min_score.value = "75";
-      form.std_score_eval.value = "5.0";
-      form.education_num.value = "3";
-      form.total_clicks.value = "2800";
-      form.n_late.value = "0";
-      form.n_submitted.value = "6";
-      form.attendance_rate.value = "95";
-      form.reg_days_before.value = "-90";
-    } else if (type === 'risk') {
-      form.num_of_prev_attempts.value = "1";
-      form.avg_score.value = "35";
-      form.min_score.value = "20";
-      form.std_score_eval.value = "25.0";
-      form.education_num.value = "1";
-      form.total_clicks.value = "160";
-      form.n_late.value = "2";
-      form.n_submitted.value = "2";
-      form.attendance_rate.value = "20";
-      form.reg_days_before.value = "-10";
-    } else if (type === 'average') {
-      form.num_of_prev_attempts.value = "0";
-      form.avg_score.value = "55";
-      form.min_score.value = "45";
-      form.std_score_eval.value = "12.0";
-      form.education_num.value = "2";
-      form.total_clicks.value = "850";
-      form.n_late.value = "1";
-      form.n_submitted.value = "4";
-      form.attendance_rate.value = "60";
-      form.reg_days_before.value = "-90";
-    }
-  }
 </script>
 {% endblock %}

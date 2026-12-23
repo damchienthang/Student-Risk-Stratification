@@ -255,7 +255,7 @@ function displayStudent(data) {
       item.innerHTML = `
         <span class="data-label">${f.label}</span>
         <span class="data-value">${f.val}</span>
-        ${f.risky ? '<span class="risk-tag" style="background:var(--primary); color:white; padding:2px 6px; border-radius:4px; font-size:0.6rem; margin-left:10px;">Cảnh báo</span>' : ''}
+        ${f.risky ? '<span class="risk-tag" style="background:var(--primary); color:white; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:700; margin-left:8px;">Cảnh báo</span>' : ''}
       `;
       grid.appendChild(item);
     });
@@ -283,41 +283,63 @@ function renderAnalysis(features) {
   const analysisItems = [];
 
   // 1. Core Academic Performance
-  if (features.avg_score !== undefined) {
-    if (features.avg_score < 40) {
+  if (features.avg_score != null) {
+    const score = Number(features.avg_score || 0);
+    const pct = Math.max(0, Math.min(100, score));
+    if (score < 40) {
       analysisItems.push({
-        title: 'Điểm số báo động (Critical)',
-        text: `Điểm trung bình ${features.avg_score.toFixed(1)} đang dưới ngưỡng qua môn (40). Đây là nguyên nhân chính khiến hệ thống xếp bạn vào nhóm rủi ro cao.`,
+        title: 'Điểm trung bình (Critical)',
+        value: `${score.toFixed(1)} / 100`,
+        pct,
+        text: `Đang dưới ngưỡng qua môn (40). Đây là yếu tố đẩy rủi ro tăng mạnh nhất.`,
         type: 'danger'
       });
-    } else if (features.avg_score < 55) {
+    } else if (score < 55) {
       analysisItems.push({
-        title: 'Điểm số trung bình yếu',
-        text: `Điểm số ${features.avg_score.toFixed(1)} của bạn đang nằm trong vùng nguy hiểm. Chỉ cần một bài thi kết quả kém có thể kéo rủi ro lên mức rất cao.`,
+        title: 'Điểm trung bình yếu',
+        value: `${score.toFixed(1)} / 100`,
+        pct,
+        text: `Đang nằm trong vùng cần theo dõi sát; cần cải thiện ở các bài đánh giá tiếp theo.`,
         type: 'warning'
       });
     } else {
       analysisItems.push({
         title: 'Năng lực học tập ổn định',
-        text: `Với mức điểm ${features.avg_score.toFixed(1)}, bạn đang kiểm soát tốt lộ trình môn học.`,
+        value: `${score.toFixed(1)} / 100`,
+        pct,
+        text: `Mức điểm an toàn, đang kiểm soát tốt tiến độ môn học.`,
         type: 'success'
       });
     }
   }
 
   // 2. Engagement Analysis
-  if (features.total_clicks !== undefined) {
-    if (features.total_clicks < 150) {
+  if (features.total_clicks != null) {
+    const clicks = Number(features.total_clicks || 0);
+    const pct = Math.max(0, Math.min(100, Math.round((clicks / 1500) * 100)));
+    if (clicks < 150) {
       analysisItems.push({
-        title: 'Thiếu hụt tương tác nghiêm trọng',
-        text: `Với mức tương tác rất thấp, bạn hầu như không truy cập vào tài liệu học tập. AI nhận diện đây là dấu hiệu của việc bỏ bê học tập.`,
+        title: 'Tương tác học tập (VLE)',
+        value: `${clicks} clicks`,
+        pct,
+        text: `Mức tương tác rất thấp (< 150 clicks), dấu hiệu rõ rệt của việc thiếu gắn kết môn học.`,
         type: 'danger'
       });
-    } else if (features.total_clicks < 500) {
+    } else if (clicks < 500) {
       analysisItems.push({
-        title: 'Tương tác ở mức tối thiểu',
-        text: `Mức tương tác hiện tại chỉ đủ để xem thông tin cơ bản. Bạn cần tham gia nhiều hơn vào các diễn đàn và hoạt động thực hành trên VLE.`,
+        title: 'Tương tác học tập (VLE)',
+        value: `${clicks} clicks`,
+        pct,
+        text: `Chỉ ở mức tối thiểu (< 500 clicks). Nên tăng tần suất xem tài liệu và luyện tập.`,
         type: 'warning'
+      });
+    } else {
+      analysisItems.push({
+        title: 'Tương tác học tập (VLE)',
+        value: `${clicks} clicks`,
+        pct,
+        text: `Tần suất truy cập tài liệu tích cực và ổn định.`,
+        type: 'success'
       });
     }
   }
@@ -325,8 +347,10 @@ function renderAnalysis(features) {
   // 3. Historical Risk
   if (features.num_of_prev_attempts !== undefined && features.num_of_prev_attempts > 0) {
     analysisItems.push({
-      title: 'Yếu tố rủi ro từ lịch sử',
-      text: `Việc đã thi lại môn này ${features.num_of_prev_attempts} lần tạo áp lực tâm lý và kiến thức hổng, làm tăng khả năng trượt ở lần này.`,
+      title: 'Lịch sử học lại',
+      value: `${features.num_of_prev_attempts} lần`,
+      pct: Math.min(100, features.num_of_prev_attempts * 35),
+      text: `Đã từng thi lại môn này ${features.num_of_prev_attempts} lần, làm tăng áp lực và xác suất rủi ro.`,
       type: 'warning'
     });
   }
@@ -334,8 +358,10 @@ function renderAnalysis(features) {
   // 4. Submission Behavior
   if (features.n_late !== undefined && features.n_late > 0) {
     analysisItems.push({
-      title: 'Kỷ luật nộp bài chưa tốt',
-      text: `Bạn đã nộp muộn ${features.n_late} bài kiểm tra. AI nhận diện đây là dấu hiệu của việc quản lý thời gian kém, ảnh hưởng trực tiếp đến kết quả cuối cùng.`,
+      title: 'Kỷ luật nộp bài',
+      value: `${features.n_late} bài trễ`,
+      pct: Math.min(100, features.n_late * 25),
+      text: `Đã nộp muộn ${features.n_late} bài kiểm tra — ảnh hưởng trực tiếp tới điểm quá trình.`,
       type: 'danger'
     });
   }
@@ -372,17 +398,19 @@ function renderAnalysis(features) {
 
   analysisItems.forEach(item => {
     const div = document.createElement('div');
-    const borderCol = item.type === 'danger' ? 'var(--red)' : (item.type === 'warning' ? 'var(--amber)' : 'var(--green)');
-    const bgCol = item.type === 'danger' ? '#fff5f5' : (item.type === 'warning' ? '#fffbf2' : '#f6ffed');
+    const levelLabel = item.type === 'danger' ? 'Nguy cơ cao' : (item.type === 'warning' ? 'Cần lưu ý' : 'Ổn định');
+    const pct = typeof item.pct === 'number' ? item.pct : (item.type === 'danger' ? 85 : (item.type === 'warning' ? 55 : 25));
 
-    div.style.padding = '15px 20px';
-    div.style.borderRadius = 'var(--radius-sm)';
-    div.style.background = bgCol;
-    div.style.borderLeft = `5px solid ${borderCol}`;
-    div.style.marginBottom = '5px';
+    div.className = 'impact-row';
     div.innerHTML = `
-      <h5 style="margin:0 0 5px; color:var(--secondary); font-weight:800; font-size:0.9rem; text-transform:uppercase;">${item.title}</h5>
-      <p style="margin:0; font-size:0.85rem; color:var(--text); line-height:1.5;">${item.text}</p>
+      <div class="impact-header">
+        <span class="impact-label">${item.title}${item.value ? ' · ' + item.value : ''}</span>
+        <span class="impact-badge ${item.type}">${levelLabel}</span>
+      </div>
+      <div class="impact-track">
+        <div class="impact-fill ${item.type}" style="width: ${pct}%"></div>
+      </div>
+      <p class="impact-note">${item.text}</p>
     `;
     content.appendChild(div);
   });
@@ -441,7 +469,7 @@ function confirmLogout(event) {
     <p style="margin: 0 0 24px; color: #64748b; font-size: 0.95rem; line-height: 1.5; font-family: 'Inter', sans-serif;">Bạn có chắc chắn muốn đăng xuất khỏi hệ thống RiskSight?</p>
     <div style="display: flex; gap: 12px;">
       <button id="logout-cancel-btn" style="flex: 1; padding: 10px 16px; background: #f1f5f9; color: #475569; border: none; border-radius: 6px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;">Hủy</button>
-      <a href="/api/v1/auth/logout" style="flex: 1; padding: 10px 16px; background: #c8102e; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 0.95rem; cursor: pointer; text-decoration: none; text-align: center; display: block; transition: all 0.2s; font-family: 'Inter', sans-serif;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">Đăng xuất</a>
+      <a href="/api/v1/auth/logout" style="flex: 1; padding: 10px 16px; background: #c8102e; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 0.95rem; cursor: pointer; text-decoration: none; text-align: center; display: block; transition: all 0.2s; font-family: 'Inter', sans-serif;">Đăng xuất</a>
     </div>
   `;
 
@@ -477,3 +505,143 @@ function confirmLogout(event) {
     }
   });
 }
+
+/* ═══════════════════════════════════════════════════════
+   Global Image Lightbox (Click-to-zoom charts)
+   ═══════════════════════════════════════════════════════ */
+function openImageLightbox(src, caption) {
+  const overlay = document.getElementById('image-lightbox');
+  const img = document.getElementById('lightbox-img');
+  const cap = document.getElementById('lightbox-caption');
+  if (!overlay || !img) return;
+  img.src = src;
+  if (cap) cap.textContent = caption || '';
+  overlay.classList.add('is-open');
+}
+
+function closeImageLightbox() {
+  const overlay = document.getElementById('image-lightbox');
+  if (overlay) overlay.classList.remove('is-open');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeImageLightbox();
+});
+
+/* ═══════════════════════════════════════════════════════
+   Landing Page Scroll & Motion Controller
+   ═══════════════════════════════════════════════════════ */
+(function initMotionSystem() {
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function onReady(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn, { once: true });
+    } else {
+      fn();
+    }
+  }
+
+  onReady(() => {
+    // 1. Scroll progress bar & frosted sticky header
+    const progressBar = document.getElementById('scroll-progress');
+    const header = document.querySelector('.header');
+    let ticking = false;
+
+    const updateScrollUI = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (progressBar) {
+        const ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+        progressBar.style.transform = `scaleX(${ratio})`;
+      }
+      if (header) {
+        header.classList.toggle('is-scrolled', scrollTop > 16);
+      }
+      ticking = false;
+    };
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScrollUI);
+        ticking = true;
+      }
+    }, { passive: true });
+    updateScrollUI();
+
+    // 2. Scroll-triggered reveals via IntersectionObserver
+    const revealEls = document.querySelectorAll('[data-reveal]');
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    } else if (revealEls.length > 0) {
+      const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+
+      revealEls.forEach((el) => revealObserver.observe(el));
+    }
+
+    // 3. Smooth eased KPI count-up
+    const countEls = document.querySelectorAll('[data-count]');
+    const runCountUp = (el) => {
+      if (el.dataset.counted === '1') return;
+      el.dataset.counted = '1';
+      const target = parseFloat(el.dataset.count);
+      const decimals = parseInt(el.dataset.decimals || '0', 10);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      if (Number.isNaN(target) || prefersReduced) {
+        el.textContent = `${prefix}${target.toFixed(decimals)}${suffix}`;
+        return;
+      }
+      const duration = 1150;
+      const startTime = performance.now();
+      const easeOutExpo = (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
+
+      const frame = (now) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const value = target * easeOutExpo(progress);
+        el.textContent = `${prefix}${value.toFixed(decimals)}${suffix}`;
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          el.textContent = `${prefix}${target.toFixed(decimals)}${suffix}`;
+        }
+      };
+      requestAnimationFrame(frame);
+    };
+
+    if (countEls.length > 0) {
+      if (prefersReduced || !('IntersectionObserver' in window)) {
+        countEls.forEach(runCountUp);
+      } else {
+        const countObserver = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              runCountUp(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.35 });
+        countEls.forEach((el) => countObserver.observe(el));
+      }
+    }
+
+    // 4. Cursor-tracked spotlight highlight on cards
+    if (!prefersReduced) {
+      document.querySelectorAll('.spotlight-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+      });
+    }
+  });
+})();

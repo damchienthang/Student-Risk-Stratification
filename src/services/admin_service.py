@@ -48,6 +48,32 @@ class AdminService:
             for level, count in dist_results:
                 risk_dist[level] = count
 
+            # 2b. Real per-tier average score & clicks (no fake fallback)
+            tier_stmt = select(
+                StudentRisk.risk_level,
+                func.avg(StudentRisk.avg_score),
+                func.avg(StudentRisk.total_clicks),
+                func.count(StudentRisk.id)
+            )
+            if module != "all":
+                tier_stmt = tier_stmt.where(StudentRisk.code_module == module)
+            if presentation != "all":
+                tier_stmt = tier_stmt.where(StudentRisk.code_presentation == presentation)
+            tier_stmt = tier_stmt.group_by(StudentRisk.risk_level)
+            tier_map = {
+                int(lvl): {
+                    "risk_level": int(lvl),
+                    "avg_score": round(float(avg_sc or 0), 2),
+                    "avg_clicks": round(float(avg_cl or 0), 1),
+                    "count": int(cnt or 0),
+                }
+                for lvl, avg_sc, avg_cl, cnt in session.exec(tier_stmt).all()
+            }
+            risk_tier_stats = [
+                tier_map.get(i, {"risk_level": i, "avg_score": 0.0, "avg_clicks": 0.0, "count": 0})
+                for i in range(4)
+            ]
+
             # 3. Urgent intervention list
             # If a specific risk is selected, show most vulnerable in that group (lowest score)
             # If all, show High/Very High (level >= 2)
@@ -67,6 +93,7 @@ class AdminService:
             return {
                 "summary": stats,
                 "risk_distribution": risk_dist,
+                "risk_tier_stats": risk_tier_stats,
                 "urgent_intervention": [s.model_dump() for s in urgent_list]
             }
 

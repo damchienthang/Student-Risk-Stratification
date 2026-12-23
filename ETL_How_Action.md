@@ -263,16 +263,14 @@ Placeholder. Được sinh ra bởi mô hình ML ở chặng 2. Mặc định `0
 
 ---
 
-## 6. Hướng Dẫn Chạy ETL
+## 6. Thứ Tự Chạy Notebook ETL
 
-```bash
-# Cách 1: Chạy qua Python script (nhanh hơn)
-cd d:\Study\School\k7\new
-python run_etl.py
+Chạy tuần tự 4 notebook trong thư mục `notebooks/`:
 
-# Cách 2: Chạy từng notebook theo thứ tự
-# 01B_ETL_OULAD.ipynb  →  01C_ETL_UCI_Dropout.ipynb  →  01D_ETL_UCI_Perf.ipynb  →  01B_ETL_DataMart.ipynb
-```
+1. `01B_ETL_OULAD.ipynb` → `data/processed/oulad_datamart.csv`
+2. `01C_ETL_UCI_Dropout.ipynb` → `data/processed/uci_dropout_datamart.csv`
+3. `01D_ETL_UCI_Perf.ipynb` → `data/processed/uci_perf_datamart.csv`
+4. `01B_ETL_DataMart.ipynb` → `data/processed/DataMart_Student_Risk_Flat_Master.csv` (QA & gộp 3 nguồn)
 
-**Output cuối:** `data/processed/DataMart_Student_Risk_Flat_Master.csv`  
+**Output cuối:** `data/processed/DataMart_Student_Risk_Flat_Master.csv` (34,253 dòng × 22 cột)  
 Phân biệt nguồn bằng cột `dataset_source`: `OULAD` | `UCI_Dropout` | `UCI_Perf`

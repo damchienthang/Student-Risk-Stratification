@@ -83,7 +83,7 @@
     color: var(--secondary);
     line-height: 1.1;
     margin-bottom: 5px;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--font-display);
   }
 
   .about-stat-label {
@@ -163,7 +163,7 @@
     font-size: var(--text-3xl);
     font-weight: 900;
     color: var(--secondary);
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--font-display);
     line-height: 1.1;
     margin-bottom: 4px;
   }
@@ -342,7 +342,7 @@
     font-size: var(--text-3xl);
     font-weight: 900;
     color: rgba(200, 16, 46, 0.08);
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--font-display);
     line-height: 1;
     margin-bottom: 8px;
   }
@@ -604,9 +604,8 @@
             style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:100px;font-weight:700;font-size:0.83rem;text-decoration:none;background:var(--primary);color:white;transition:all 0.3s;">Thử
             nghiệm ngay</a>
         </div>
-        <div class="feature-img-card">
-          <img src="/visuals/03_confusion_matrix_best.png" alt="Confusion Matrix — LightGBM"
-            style="filter:grayscale(15%);">
+        <div class="feature-img-card spotlight-card" data-reveal="scale">
+          <img class="eda-zoom-img" src="/visuals/03_confusion_matrix_best.png" alt="Confusion Matrix — LightGBM" onclick="openImageLightbox(this.src, 'Ma trận nhầm lẫn — Mô hình LightGBM tối ưu')">
           <span class="feature-img-caption">Ma trận nhầm lẫn — Mô hình LightGBM tối ưu</span>
         </div>
       </div>
@@ -621,13 +620,13 @@
             Dữ liệu Click được chuẩn hóa và so sánh với ngưỡng rủi ro 400 lần — dưới ngưỡng này, xác suất rơi vào nhóm
             Cao hoặc Nguy cấp tăng gấp 3 lần.
           </p>
-          <a href="/login" class="about-pill-btn about-pill-outline"
-            style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:100px;font-weight:700;font-size:0.83rem;text-decoration:none;border:2px solid var(--border);color:var(--text-dim);background:white;transition:all 0.3s;">Đăng
-            nhập để xem</a>
+          <button type="button" onclick="toggleLoginModal()" class="about-pill-btn about-pill-outline"
+            style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:100px;font-weight:700;font-size:0.875rem;cursor:pointer;border:2px solid var(--border);color:var(--text-dim);background:white;transition:all 0.25s;">Đăng
+            nhập để xem</button>
         </div>
-        <div class="feature-img-card">
-          <img src="/visuals/02_04_vle_features.png" alt="VLE Features Distribution" style="filter:grayscale(20%);">
-          <span class="feature-img-caption">Phân phối lượng Clicks theo nhóm rủi ro</span>
+        <div class="feature-img-card spotlight-card" data-reveal="scale">
+          <img class="eda-zoom-img" src="/visuals/eda_05_multidataset_domain_drivers.png" alt="So sánh yếu tố rủi ro theo từng miền dữ liệu" onclick="openImageLightbox(this.src, 'Nhân tố rủi ro đặc thù: OULAD, UCI Dropout, UCI Perf')">
+          <span class="feature-img-caption">Nhân tố rủi ro đặc thù trên 3 môi trường dữ liệu</span>
         </div>
       </div>
 
@@ -642,8 +641,8 @@
             biệt cho từng sinh viên và báo cáo tổng hợp cho cố vấn.
           </p>
         </div>
-        <div class="feature-img-card">
-          <img src="/visuals/03_feature_importance_best.png" alt="Feature Importance" style="filter:grayscale(20%);">
+        <div class="feature-img-card spotlight-card" data-reveal="scale">
+          <img class="eda-zoom-img" src="/visuals/03_feature_importance_best.png" alt="Feature Importance" onclick="openImageLightbox(this.src, 'Tầm quan trọng đặc trưng — Feature Importance')">
           <span class="feature-img-caption">Tầm quan trọng đặc trưng — Feature Importance</span>
         </div>
       </div>
@@ -659,9 +658,9 @@
             toàn với độ tin cậy cực kỳ cao, gần đạt phân loại hoàn hảo.
           </p>
         </div>
-        <div class="feature-img-card">
-          <img src="/visuals/03_roc_curve_ovr.png" alt="ROC Curve OvR" style="filter:grayscale(20%);">
-          <span class="feature-img-caption">Đường cong ROC đa lớp — AUC = 98.68%</span>
+        <div class="feature-img-card spotlight-card" data-reveal="scale">
+          <img class="eda-zoom-img" src="/visuals/03_roc_curve_ovr.png" alt="ROC Curve OvR" onclick="openImageLightbox(this.src, 'Đường cong ROC đa lớp (One-vs-Rest)')">
+          <span class="feature-img-caption">Đường cong ROC đa lớp — AUC = 98.87% (Test)</span>
         </div>
       </div>
 

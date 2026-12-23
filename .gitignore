@@ -9,9 +9,10 @@ data/processed/student_features_labeled.csv
 !data/raw/uci_student_performance/
 !data/raw/uci_student_performance/**
 **/__pycache__
-# Model files (too large for GitHub)
+# Model binary files (too large for GitHub), keep evaluation metric JSONs
 *.pkl
-notebooks/models/
+notebooks/models/*
+!notebooks/models/*.json
 
 # Environment variables
 .env

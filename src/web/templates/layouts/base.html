@@ -3,14 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RiskSight — Hệ thống phân tầng mức độ rủi ro học tập sinh viên ứng dụng Học máy (LightGBM) trên kiến trúc DataMart đa nguồn chuẩn hóa.">
+    <meta property="og:title" content="RiskSight — Student Risk Stratification System">
+    <meta property="og:description" content="Phát hiện sớm sinh viên có nguy cơ trượt môn hoặc bỏ học với Học máy và chuẩn hóa DataMart đa nguồn.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8102e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial,sans-serif' font-size='18' font-weight='800' fill='white'%3ER%3C/text%3E%3C/svg%3E">
     <title>{% block title %}Student Risk Stratification System{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="/static/style.css?v=21">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=24">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <div id="scroll-progress" aria-hidden="true"></div>
     {% include 'components/navbar.html' %}
 
     <main>
@@ -22,7 +28,15 @@
 
     <div id="toast-container"></div>
 
-    <script src="/static/app.js?v=3"></script>
+    <div id="image-lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Xem biểu đồ phóng to" onclick="if(event.target===this) closeImageLightbox()">
+        <div class="lightbox-inner">
+            <button type="button" class="lightbox-close" aria-label="Đóng" onclick="closeImageLightbox()">&times;</button>
+            <img id="lightbox-img" src="" alt="Biểu đồ phóng to">
+            <p id="lightbox-caption" class="lightbox-caption"></p>
+        </div>
+    </div>
+
+    <script src="/static/app.js?v=6"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

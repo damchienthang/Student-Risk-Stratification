@@ -57,6 +57,7 @@ async def get_analytics(
                 "avg_score": round(float(stats_data["summary"].avg_score), 2) if stats_data["summary"] and stats_data["summary"].avg_score else 0
             },
             "risk_distribution": [stats_data["risk_distribution"].get(i, 0) for i in range(4)],
+            "risk_tier_stats": stats_data["risk_tier_stats"],
             "top_at_risk": stats_data["urgent_intervention"],
             "all_students": student_list,
             "pagination": {"page": page, "limit": limit, "total_records": total_count, "total_pages": (total_count + limit - 1) // limit}
