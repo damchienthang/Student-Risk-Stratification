@@ -10,6 +10,7 @@ def create_db_and_tables():
     """Create all tables defined in SQLModel metadata."""
     from src.models.user import User
     from src.models.student_risk import StudentRisk
+    from src.models.inference_log import InferenceLog
     SQLModel.metadata.create_all(engine)
 
 def get_session():

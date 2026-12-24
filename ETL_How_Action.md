@@ -93,7 +93,7 @@ Một số cột của DataMart VN không có trường dữ liệu tương ứn
 | `admission_score_norm` | OULAD không có điểm tuyển sinh | `education_num / 4.0` (trình độ học vấn đã mã hóa từ `01_data_cleaning`) | Trình độ học vấn tương quan với năng lực đầu vào |
 | `admission_score_norm` | UCI Perf không có điểm tuyển sinh | `(Medu + Fedu) / 8.0` | Nghiên cứu giáo dục học xác nhận học vấn phụ huynh tương quan với đầu vào |
 | `training_point_norm` | UCI Perf không có điểm rèn luyện | `(1 − absences / 93).clip(0, 1)` | Vắng mặt nhiều → điểm rèn luyện thấp; 93 là giá trị max của absences |
-| `cumulative_credit_debt` | OULAD không track nợ tín chỉ từng môn | `0` (gán `1` nếu `final_result == 'Fail'` trong `01B_ETL_OULAD.ipynb`) | Proxy thô — ghi nhận là missing semantic |
+| `cumulative_credit_debt` | OULAD không track nợ tín chỉ từng môn | `0` (gán `1` nếu `final_result == 'Fail'` trong `01b_etl_oulad.ipynb`) | Proxy thô — ghi nhận là missing semantic |
 
 ### 2.5 Nhãn Mục Tiêu Không Có Mức "High (2)" Trong UCI Dropout
 
@@ -213,7 +213,7 @@ Placeholder. Được sinh ra bởi mô hình ML ở chặng 2. Mặc định `0
 
 **Quy tắc gán nhãn theo nguồn:**
 
-| OULAD (`01B_ETL_OULAD.ipynb` kế thừa `risk_level` từ `01_data_cleaning.ipynb`) | → `target_risk_level` |
+| OULAD (`01b_etl_oulad.ipynb` kế thừa `risk_level` từ `01_data_cleaning.ipynb`) | → `target_risk_level` |
 |---|---|
 | `Fail` hoặc `Withdrawn` (thực tế `oulad_datamart.csv`: 15,307 mẫu = 53.2%) | → 3 (Very High) |
 | `Pass` nhưng điểm rất thấp hoặc không tương tác VLE (529 mẫu = 1.8%) | → 2 (High) |
@@ -255,10 +255,10 @@ Placeholder. Được sinh ra bởi mô hình ML ở chặng 2. Mặc định `0
 
 | Notebook | Nội dung | Output |
 |---|---|---|
-| `notebooks/01B_ETL_OULAD.ipynb` | Đọc `student_features_labeled.csv` → ánh xạ 22 cột | `oulad_datamart.csv` (tạm) |
-| `notebooks/01C_ETL_UCI_Dropout.ipynb` | Đọc `uci_dropout/data.csv` → ánh xạ 22 cột | `uci_dropout_datamart.csv` (tạm) |
-| `notebooks/01D_ETL_UCI_Perf.ipynb` | Đọc `student-mat/por.csv` → ánh xạ 22 cột | `uci_perf_datamart.csv` (tạm) |
-| `notebooks/01B_ETL_DataMart.ipynb` | Đọc 3 file tạm → concat → QA → lưu Master | `DataMart_Student_Risk_Flat_Master.csv` |
+| `notebooks/01b_etl_oulad.ipynb` | Đọc `student_features_labeled.csv` → ánh xạ 22 cột | `oulad_datamart.csv` (tạm) |
+| `notebooks/01c_etl_uci_dropout.ipynb` | Đọc `uci_dropout/data.csv` → ánh xạ 22 cột | `uci_dropout_datamart.csv` (tạm) |
+| `notebooks/01d_etl_uci_perf.ipynb` | Đọc `student-mat/por.csv` → ánh xạ 22 cột | `uci_perf_datamart.csv` (tạm) |
+| `notebooks/01e_etl_datamart_merge.ipynb` | Đọc 3 file tạm → concat → QA → lưu Master | `DataMart_Student_Risk_Flat_Master.csv` |
 
 ---
 
@@ -266,10 +266,10 @@ Placeholder. Được sinh ra bởi mô hình ML ở chặng 2. Mặc định `0
 
 Chạy tuần tự 4 notebook trong thư mục `notebooks/`:
 
-1. `01B_ETL_OULAD.ipynb` → `data/processed/oulad_datamart.csv`
-2. `01C_ETL_UCI_Dropout.ipynb` → `data/processed/uci_dropout_datamart.csv`
-3. `01D_ETL_UCI_Perf.ipynb` → `data/processed/uci_perf_datamart.csv`
-4. `01B_ETL_DataMart.ipynb` → `data/processed/DataMart_Student_Risk_Flat_Master.csv` (QA & gộp 3 nguồn)
+1. `01b_etl_oulad.ipynb` → `data/processed/oulad_datamart.csv`
+2. `01c_etl_uci_dropout.ipynb` → `data/processed/uci_dropout_datamart.csv`
+3. `01d_etl_uci_perf.ipynb` → `data/processed/uci_perf_datamart.csv`
+4. `01e_etl_datamart_merge.ipynb` → `data/processed/DataMart_Student_Risk_Flat_Master.csv` (QA & gộp 3 nguồn)
 
 **Output cuối:** `data/processed/DataMart_Student_Risk_Flat_Master.csv` (34,253 dòng × 22 cột)  
 Phân biệt nguồn bằng cột `dataset_source`: `OULAD` | `UCI_Dropout` | `UCI_Perf`

@@ -25,3 +25,6 @@ data/processed/*.db
 .venv/
 venv/
 env/
+
+# Office temporary lock files
+~$*
