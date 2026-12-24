@@ -39,7 +39,7 @@ Chi tiết đặc tả schema và quy tắc ánh xạ:
 │   ├── 02_eda_multidataset.ipynb / .py     # EDA so sánh 3 bộ dữ liệu
 │   ├── 03_modeling.py                      # Đánh giá 4 mô hình OULAD (23 đặc trưng) → model_metrics.json
 │   ├── 04_multidataset_modeling.ipynb / .py# In-Domain & Zero-Shot OOD → multidataset_benchmark.json
-│   ├── 05_benchmark_and_error_analysis.ipynb / .py  # 11 mô hình, lỗi 6 chiều, TreeSHAP, Calibration, LAC
+│   ├── 05_benchmark_and_error_analysis.ipynb / .py  # 11 mô hình, lỗi 6 chiều, TreeSHAP, Calibration, LAC, 5-Fold CV
 │   └── models/                             # *.json (tracked) & *.pkl (gitignored)
 ├── src/                                    # Backend FastAPI, SQLModel (3 bảng), services & RiskSight UI
 ├── visuals/                                # Biểu đồ EDA, benchmark, phân tích lỗi, ERD & ảnh UI
@@ -58,6 +58,7 @@ Chi tiết đặc tả schema và quy tắc ánh xạ:
 - **Benchmark mở rộng 11 mô hình & Phân tích lỗi ([Google Colab](https://colab.research.google.com/drive/1wnOQ5vUl8azp0egSvASXdMaZkitUD16z?usp=sharing)):**
   - `HistGradientBoosting` đạt Macro F1 cao nhất trên OULAD Test (**`85.01%`**); `Stacking Ensemble` hạ tỷ lệ bỏ sót nguy hiểm xuống thấp nhất (**`2.86%`**); `Tabular ResNet` (PyTorch) đạt `78.61%`.
   - **Ablation Study** xác nhận rò rỉ cấu trúc nhãn ở `OULAD` (`0.90 → 0.35`) và `UCI_Perf` (`1.00 → 0.48`) khi bỏ tỷ lệ đạt TC, GPA và CPA, trong khi `UCI_Dropout` giữ nguyên (`0.67 → 0.67`).
+  - **Kiểm định chéo phân tầng 5 vòng (Round 1–5, Mean ± Std):** trên OULAD, LightGBM đạt Macro F1 `85.00% ± 1.30%`, 4 mô hình dẫn đầu chênh nhau nhỏ hơn độ lệch chuẩn; trên UCI Dropout, Stacking Ensemble đạt `69.42% ± 1.47%`. Lớp thiểu số High là nguồn biến động chính (F1-High ± 3–5 điểm).
   - **ML hiện đại:** `Temperature Scaling` giảm `ECE` của LightGBM **77%** (`0.0219 → 0.0050`); `Split Conformal Prediction (LAC)` đạt độ phủ tổng thể **`92.70%`** ($\alpha=0.10$) và **`95.43%`** ($\alpha=0.05$). Chi tiết lưu tại `notebooks/models/benchmark_and_error_analysis.json`.
 
 ---

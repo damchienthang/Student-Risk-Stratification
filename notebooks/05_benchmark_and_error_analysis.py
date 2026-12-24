@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 05_benchmark_and_error_analysis.py
 Google Colab: https://colab.research.google.com/drive/1wnOQ5vUl8azp0egSvASXdMaZkitUD16z?usp=sharing
@@ -9,6 +9,7 @@ Comprehensive ML benchmark & error analysis:
   2. 6-dimensional error analysis: confusion matrix, critical false negatives, failure case profile,
      cross-model disagreement, OOD phantom-class & KS shift, and target-construction leakage ablation.
   3. Modern ML extensions: Exact TreeSHAP, Temperature Scaling (ECE/Brier), Split Conformal Prediction (LAC).
+  4. Stratified 5-Fold Cross-Validation (Round 1-5, Mean +- Std) for all 11 models on OULAD and UCI Dropout.
 Outputs:
   - notebooks/models/benchmark_and_error_analysis.json
   - 5 high-DPI (300 DPI) figures in visuals/05_*.png
@@ -48,7 +49,7 @@ from sklearn.metrics import (
     log_loss,
     roc_auc_score,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
@@ -63,6 +64,7 @@ if sys.platform == "win32":
 
 # Reproducibility
 SEED = 42
+N_FOLDS = 5
 np.random.seed(SEED)
 torch.manual_seed(SEED)
 
@@ -70,6 +72,8 @@ OULAD_PATH = "data/processed/student_features_labeled.csv"
 DATAMART_PATH = "data/processed/DataMart_Student_Risk_Flat_Master.csv"
 MODELS_DIR = "notebooks/models"
 VISUALS_DIR = "visuals"
+JSON_PATH = "notebooks/models/benchmark_and_error_analysis.json"
+OUT_PNG = "visuals/05_5fold_cv_stability.png"
 os.makedirs(MODELS_DIR, exist_ok=True)
 os.makedirs(VISUALS_DIR, exist_ok=True)
 
@@ -915,5 +919,269 @@ def main():
     print(f"\nDONE in {time.time() - t0:.1f}s! Best OULAD model (11-model suite): {best_ou_name} ({oulad_results[best_ou_name]['test_f1_macro']:.4f})")
 
 
+def make_oulad_models(fold_seed):
+    return {
+        "Gaussian Naive Bayes": GaussianNB(),
+        "KNN (k=15)": KNeighborsClassifier(n_neighbors=15, n_jobs=-1),
+        "Decision Tree": DecisionTreeClassifier(max_depth=12, random_state=fold_seed),
+        "Logistic Regression": LogisticRegression(max_iter=1000, random_state=fold_seed),
+        "Random Forest": RandomForestClassifier(n_estimators=180, random_state=fold_seed, n_jobs=-1),
+        "Extra Trees": ExtraTreesClassifier(n_estimators=180, random_state=fold_seed, n_jobs=-1),
+        "HistGradientBoosting": HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, random_state=fold_seed),
+        "XGBoost": XGBClassifier(n_estimators=200, learning_rate=0.05, max_depth=6, random_state=fold_seed, n_jobs=-1, eval_metric="mlogloss"),
+        "LightGBM": LGBMClassifier(n_estimators=200, learning_rate=0.05, num_leaves=31, random_state=fold_seed, verbose=-1),
+        "Tabular ResNet": TabularResNetClassifier(
+            hidden_dim=96, n_blocks=2, dropout=0.15, epochs=12, batch_size=1024, lr=2e-3, random_state=fold_seed
+        ),
+    }
+
+
+def make_uci_models(fold_seed):
+    return {
+        "Gaussian Naive Bayes": (GaussianNB(), True),
+        "KNN (k=15)": (KNeighborsClassifier(n_neighbors=15, n_jobs=-1), True),
+        "Decision Tree": (DecisionTreeClassifier(max_depth=10, class_weight="balanced", random_state=fold_seed), True),
+        "Logistic Regression": (LogisticRegression(max_iter=1000, class_weight="balanced", random_state=fold_seed), True),
+        "Random Forest": (RandomForestClassifier(n_estimators=180, class_weight="balanced", random_state=fold_seed, n_jobs=-1), True),
+        "Extra Trees": (ExtraTreesClassifier(n_estimators=180, class_weight="balanced", random_state=fold_seed, n_jobs=-1), True),
+        "HistGradientBoosting": (HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, class_weight="balanced", random_state=fold_seed), False),
+        "XGBoost": (XGBClassifier(n_estimators=200, learning_rate=0.05, max_depth=6, random_state=fold_seed, n_jobs=-1, eval_metric="mlogloss"), False),
+        "LightGBM": (LGBMClassifier(n_estimators=200, learning_rate=0.05, num_leaves=31, class_weight="balanced", random_state=fold_seed, verbose=-1), False),
+        "Tabular ResNet": (TabularResNetClassifier(
+            hidden_dim=64, n_blocks=2, dropout=0.15, epochs=15, batch_size=256, lr=2e-3, class_weight="balanced", random_state=fold_seed
+        ), True),
+    }
+
+
+def summarize_rounds(vals):
+    arr = np.array(vals, dtype=float)
+    return {
+        "rounds": [round(float(v), 4) for v in arr],
+        "mean": round(float(arr.mean()), 4),
+        "std": round(float(arr.std(ddof=1)), 4),
+        "min": round(float(arr.min()), 4),
+        "max": round(float(arr.max()), 4),
+    }
+
+
+def run_stratified_5fold_cv():
+    t0 = time.time()
+    print("=" * 84)
+    print("STRATIFIED 5-FOLD CROSS-VALIDATION (ROUNDS 1..5) — ALL 11 MODELS")
+    print("=" * 84)
+
+    # ── 1. OULAD 5-FOLD CV (23 features, leak-free SMOTE inside each fold) ───
+    df_ou = pd.read_csv(OULAD_PATH)
+    drop_cols = ["id_student", "code_module", "code_presentation", "final_result", "risk_label"]
+    X_ou_raw = df_ou.drop(columns=drop_cols)
+    y_ou = X_ou_raw.pop("risk_level").astype(int).values
+    feat_names = list(X_ou_raw.columns)
+
+    skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
+    base_names = list(make_oulad_models(SEED).keys())
+    all_names = base_names + ["Stacking Ensemble"]
+    ou_f1 = {m: [] for m in all_names}
+    ou_bacc = {m: [] for m in all_names}
+    ou_f1_high = {m: [] for m in all_names}
+    fold_boundary_pct = []
+    fold_splits = list(skf.split(X_ou_raw, y_ou))
+
+    stack_bases = ["LightGBM", "XGBoost", "Random Forest", "Tabular ResNet"]
+    oof_probas = {b: np.zeros((len(y_ou), 4), dtype=np.float32) for b in stack_bases}
+
+    for fold_idx, (tr_idx, te_idx) in enumerate(fold_splits, 1):
+        tf = time.time()
+        X_tr = X_ou_raw.iloc[tr_idx].copy()
+        X_te = X_ou_raw.iloc[te_idx].copy()
+        y_tr, y_te = y_ou[tr_idx], y_ou[te_idx]
+
+        # Track fold difficulty (share of borderline avg_score in [35, 65])
+        bd_pct = float(X_te["avg_score"].between(35, 65).mean() * 100)
+        fold_boundary_pct.append(round(bd_pct, 2))
+
+        # Leak-free scaling, median imputation, and SMOTE fitted ONLY on 4 training folds
+        sc = StandardScaler()
+        X_tr_s = pd.DataFrame(sc.fit_transform(X_tr), columns=feat_names)
+        X_te_s = pd.DataFrame(sc.transform(X_te), columns=feat_names)
+        med = X_tr_s.median()
+        X_tr_s = X_tr_s.fillna(med)
+        X_te_s = X_te_s.fillna(med)
+
+        X_tr_res, y_tr_res = SMOTE(random_state=SEED + fold_idx).fit_resample(X_tr_s, y_tr)
+
+        print(f"\n[OULAD Round {fold_idx}/{N_FOLDS}] Train={len(tr_idx):,} (SMOTE->{len(X_tr_res):,}), Test={len(te_idx):,}, Borderline[35-65]={bd_pct:.2f}%")
+        models = make_oulad_models(SEED + fold_idx)
+        for name, mdl in models.items():
+            mdl.fit(X_tr_res, y_tr_res)
+            proba = mdl.predict_proba(X_te_s)
+            pred = np.argmax(proba, axis=1)
+            f1_m = f1_score(y_te, pred, average="macro")
+            ba_m = balanced_accuracy_score(y_te, pred)
+            f1_per_cls = f1_score(y_te, pred, labels=[0, 1, 2, 3], average=None, zero_division=0)
+            ou_f1[name].append(float(f1_m))
+            ou_bacc[name].append(float(ba_m))
+            ou_f1_high[name].append(float(f1_per_cls[2]))
+            if name in stack_bases:
+                oof_probas[name][te_idx] = proba
+            print(f"  {name:<22} | F1={f1_m:.4f} | BalAcc={ba_m:.4f} | F1-High={f1_per_cls[2]:.4f}")
+        print(f"  -> Round {fold_idx} completed in {time.time()-tf:.1f}s")
+
+    # Leak-free Stacking Ensemble evaluated on the exact same 5 folds using OOF probabilities
+    X_meta_all = np.hstack([oof_probas[b] for b in stack_bases])
+    for fold_idx, (tr_idx, te_idx) in enumerate(fold_splits, 1):
+        meta = LogisticRegression(max_iter=1000, C=0.5, random_state=SEED + fold_idx)
+        meta.fit(X_meta_all[tr_idx], y_ou[tr_idx])
+        pred_s = meta.predict(X_meta_all[te_idx])
+        y_te = y_ou[te_idx]
+        ou_f1["Stacking Ensemble"].append(float(f1_score(y_te, pred_s, average="macro")))
+        ou_bacc["Stacking Ensemble"].append(float(balanced_accuracy_score(y_te, pred_s)))
+        ou_f1_high["Stacking Ensemble"].append(float(f1_score(y_te, pred_s, labels=[0, 1, 2, 3], average=None, zero_division=0)[2]))
+
+    oulad_cv_summary = {
+        m: {
+            "f1_macro": summarize_rounds(ou_f1[m]),
+            "balanced_accuracy": summarize_rounds(ou_bacc[m]),
+            "f1_high": summarize_rounds(ou_f1_high[m]),
+        }
+        for m in all_names
+    }
+
+    print("\n=== OULAD 5-FOLD CV SUMMARY (MEAN ± STD) ===")
+    for m in sorted(all_names, key=lambda x: oulad_cv_summary[x]["f1_macro"]["mean"], reverse=True):
+        s_f = oulad_cv_summary[m]["f1_macro"]
+        s_b = oulad_cv_summary[m]["balanced_accuracy"]
+        s_h = oulad_cv_summary[m]["f1_high"]
+        print(f"  {m:<22} | F1={s_f['mean']*100:5.2f}% ± {s_f['std']*100:4.2f}% | BalAcc={s_b['mean']*100:5.2f}% ± {s_b['std']*100:4.2f}% | F1-High={s_h['mean']*100:5.2f}% ± {s_h['std']*100:4.2f}%")
+
+    # ── 2. UCI DROPOUT 5-FOLD CV (12 invariant features, real labels) ─────────
+    print("\n[UCI Dropout 5-Fold CV] Running 5 rounds on 4,424 real-label samples...")
+    df_dm = pd.read_csv(DATAMART_PATH)
+    ud = df_dm[df_dm["dataset_source"] == "UCI_Dropout"].copy()
+    X_ud_raw = ud[DOMAIN_INVARIANT_FEATURES].reset_index(drop=True)
+    y_ud_orig = ud["target_risk_level"].astype(int).values
+    classes_ud = sorted(np.unique(y_ud_orig))  # [0, 1, 3]
+    c2i = {c: i for i, c in enumerate(classes_ud)}
+    y_ud_enc = np.array([c2i[c] for c in y_ud_orig], dtype=int)
+
+    skf_ud = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
+    ud_splits = list(skf_ud.split(X_ud_raw, y_ud_enc))
+    ud_f1 = {m: [] for m in all_names}
+    ud_stack_bases = ["LightGBM", "XGBoost", "Random Forest", "Logistic Regression"]
+    ud_oof = {b: np.zeros((len(y_ud_enc), len(classes_ud)), dtype=np.float32) for b in ud_stack_bases}
+
+    for fold_idx, (tr_idx, te_idx) in enumerate(ud_splits, 1):
+        Xtr = X_ud_raw.iloc[tr_idx]
+        Xte = X_ud_raw.iloc[te_idx]
+        ytr, yte = y_ud_enc[tr_idx], y_ud_enc[te_idx]
+        imp = SimpleImputer(strategy="median")
+        sc = StandardScaler()
+        Xtr_s = sc.fit_transform(imp.fit_transform(Xtr))
+        Xte_s = sc.transform(imp.transform(Xte))
+
+        mdls = make_uci_models(SEED + fold_idx)
+        for name, (mdl, use_s) in mdls.items():
+            mdl.fit(Xtr_s if use_s else Xtr, ytr)
+            pr_p = mdl.predict_proba(Xte_s if use_s else Xte)
+            pr = np.argmax(pr_p, axis=1)
+            ud_f1[name].append(float(f1_score(yte, pr, average="macro")))
+            if name in ud_stack_bases:
+                ud_oof[name][te_idx] = pr_p
+
+    X_ud_meta = np.hstack([ud_oof[b] for b in ud_stack_bases])
+    for fold_idx, (tr_idx, te_idx) in enumerate(ud_splits, 1):
+        meta = LogisticRegression(max_iter=1000, C=0.5, class_weight="balanced", random_state=SEED + fold_idx)
+        meta.fit(X_ud_meta[tr_idx], y_ud_enc[tr_idx])
+        pr_s = meta.predict(X_ud_meta[te_idx])
+        ud_f1["Stacking Ensemble"].append(float(f1_score(y_ud_enc[te_idx], pr_s, average="macro")))
+
+    uci_cv_summary = {m: {"f1_macro": summarize_rounds(ud_f1[m])} for m in all_names}
+    print("\n=== UCI DROPOUT 5-FOLD CV SUMMARY (MEAN ± STD) ===")
+    for m in sorted(all_names, key=lambda x: uci_cv_summary[x]["f1_macro"]["mean"], reverse=True):
+        s_f = uci_cv_summary[m]["f1_macro"]
+        print(f"  {m:<22} | F1={s_f['mean']*100:5.2f}% ± {s_f['std']*100:4.2f}% (min={s_f['min']*100:5.2f}%, max={s_f['max']*100:5.2f}%)")
+
+    # ── 3. SAVE INTO BENCHMARK JSON ───────────────────────────────────────────
+    payload = json.load(open(JSON_PATH, encoding="utf-8"))
+    payload["cv_5fold"] = {
+        "n_splits": N_FOLDS,
+        "random_state": SEED,
+        "oulad_fold_borderline_35_65_pct": fold_boundary_pct,
+        "oulad": oulad_cv_summary,
+        "uci_dropout": uci_cv_summary,
+        "best_oulad_cv_model": max(all_names, key=lambda m: oulad_cv_summary[m]["f1_macro"]["mean"]),
+        "best_uci_dropout_cv_model": max(all_names, key=lambda m: uci_cv_summary[m]["f1_macro"]["mean"]),
+    }
+    with open(JSON_PATH, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"\n[Saved] Updated {JSON_PATH} with cv_5fold")
+
+    render_cv_stability_chart(payload["cv_5fold"])
+    print(f"\nALL 5-FOLD CV COMPLETE in {time.time() - t0:.1f}s!")
+
+
+def render_cv_stability_chart(cv):
+    """Render the 300-DPI stability chart from the saved cv_5fold summary."""
+    oulad_cv_summary = cv["oulad"]
+    uci_cv_summary = cv["uci_dropout"]
+    fold_boundary_pct = cv["oulad_fold_borderline_35_65_pct"]
+    all_names = list(oulad_cv_summary.keys())
+    sns.set_theme(style="whitegrid", font="DejaVu Sans")
+    order = sorted(all_names, key=lambda m: oulad_cv_summary[m]["f1_macro"]["mean"])
+    yy = np.arange(len(order))
+    means = [oulad_cv_summary[m]["f1_macro"]["mean"] * 100 for m in order]
+    stds = [oulad_cv_summary[m]["f1_macro"]["std"] * 100 for m in order]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.6, 6.0), dpi=300, gridspec_kw={"width_ratios": [1.18, 1.0]})
+
+    # Panel A: Horizontal Mean ± Std with 5 individual round dots
+    ax1.barh(yy, means, xerr=stds, height=0.58, color="#DBEAFE", edgecolor="#1D4ED8", linewidth=0.9,
+             error_kw=dict(ecolor="#0F172A", lw=1.2, capsize=3.5), zorder=2, label="Trung bình ± Độ lệch chuẩn")
+    for i, m in enumerate(order):
+        rvals = [v * 100 for v in oulad_cv_summary[m]["f1_macro"]["rounds"]]
+        ax1.scatter(rvals, np.full(5, i) + np.linspace(-0.14, 0.14, 5), s=18, color="#B91C1C", alpha=0.85,
+                    zorder=4, label="5 vòng (Round 1–5)" if i == 0 else None)
+        ax1.text(means[i] + stds[i] + 0.8, i, f"{means[i]:.2f}±{stds[i]:.2f}%", va="center", fontsize=7.6, color="#0F172A")
+    ax1.set_yticks(yy)
+    ax1.set_yticklabels(order, fontsize=8.8)
+    ax1.set_xlim(52, 95)
+    ax1.set_xlabel("Macro F1-Score (%)")
+    ax1.set_title("(A) OULAD — 11 mô hình qua 5 vòng (Mean ± Std)", fontsize=10.6, fontweight="bold")
+    ax1.legend(loc="lower right", fontsize=8.0, frameon=True)
+
+    # Panel B: Round-by-round variance for Top 4 OULAD models (Macro F1 vs F1-High) + UCI Dropout best
+    rounds_x = np.arange(1, 6)
+    top_plot = [
+        ("HistGradientBoosting", "#1D4ED8", "o"),
+        ("XGBoost", "#0F766E", "s"),
+        ("LightGBM", "#D97706", "^"),
+        ("Stacking Ensemble", "#7C3AED", "D"),
+    ]
+    for m, col, mk in top_plot:
+        y_f1 = [v * 100 for v in oulad_cv_summary[m]["f1_macro"]["rounds"]]
+        y_hi = [v * 100 for v in oulad_cv_summary[m]["f1_high"]["rounds"]]
+        ax2.plot(rounds_x, y_f1, marker=mk, color=col, linewidth=1.8, markersize=5.5, label=f"{m} (Macro F1)")
+        ax2.plot(rounds_x, y_hi, marker=mk, color=col, linewidth=1.2, linestyle="--", alpha=0.65, markersize=4.2)
+
+    # Add Logistic Regression UCI Dropout real-label line for cross-dataset context
+    y_ud_lr = [v * 100 for v in uci_cv_summary["Logistic Regression"]["f1_macro"]["rounds"]]
+    ax2.plot(rounds_x, y_ud_lr, marker="v", color="#B91C1C", linewidth=1.8, linestyle="-.", markersize=5.5,
+             label="UCI Dropout — Logistic Reg. (nhãn thực)")
+
+    ax2.set_xticks(rounds_x)
+    ax2.set_xticklabels([f"Round {k}\n({fold_boundary_pct[k-1]:.1f}% biên)" for k in rounds_x], fontsize=7.8)
+    ax2.set_ylim(38, 91)
+    ax2.set_ylabel("F1-Score (%)")
+    ax2.set_title("(B) Biến thiên từng vòng: Macro F1 (nét liền) vs F1-High (nét đứt)", fontsize=10.2, fontweight="bold")
+    ax2.legend(loc="lower center", ncol=2, fontsize=7.4, frameon=True)
+
+    fig.suptitle("KIỂM ĐỊNH CHÉO PHÂN TẦNG 5 VÒNG (STRATIFIED 5-FOLD CV) — ĐỘ ỔN ĐỊNH QUA ROUND 1–5",
+                 fontsize=12.0, fontweight="bold", y=0.98)
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
+    plt.savefig(OUT_PNG, dpi=300)
+    plt.close(fig)
+    print(f"[Saved] {OUT_PNG} ({os.path.getsize(OUT_PNG):,} bytes)")
+
+
 if __name__ == "__main__":
     main()
+    run_stratified_5fold_cv()
