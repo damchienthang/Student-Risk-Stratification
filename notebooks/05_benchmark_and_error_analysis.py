@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 05_benchmark_and_error_analysis.py
 Google Colab: https://colab.research.google.com/drive/1wnOQ5vUl8azp0egSvASXdMaZkitUD16z?usp=sharing
