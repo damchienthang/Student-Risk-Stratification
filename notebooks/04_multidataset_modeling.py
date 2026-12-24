@@ -88,6 +88,7 @@ def build_models():
 
 def safe_multiclass_metrics(y_true, y_pred, y_proba, model_classes):
     """Compute fair metrics even when a target dataset lacks a class (e.g. UCI_Dropout lacks High=2)."""
+Google Colab: https://colab.research.google.com/drive/17uAqc_cIp0xQCQ-yVcFqg96jZ1yf0K44
     labels = sorted(np.unique(y_true))
     f1_m = float(f1_score(y_true, y_pred, labels=labels, average='macro', zero_division=0))
     acc = float(accuracy_score(y_true, y_pred))

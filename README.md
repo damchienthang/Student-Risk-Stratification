@@ -2,7 +2,13 @@
 
 Hệ thống phân tầng mức độ rủi ro học tập của sinh viên (4 mức: `Low`, `Medium`, `High`, `Very High`), kết hợp bài toán **Tổng quát hóa Ngoài miền (Zero-Shot OOD)** trên kiến trúc **DataMart 22 cột chuẩn hóa** theo quy chế đào tạo tín chỉ Việt Nam (Thông tư 08/2021/TT-BGDĐT), **đối sánh 11 mô hình thuộc 6 hệ thuật toán**, **phân tích lỗi 6 chiều**, các kỹ thuật **ML hiện đại** (`TreeSHAP`, `Temperature Scaling`, `Conformal Prediction LAC`) và ứng dụng web **RiskSight** (FastAPI + Jinja2 + SQLite).
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1wnOQ5vUl8azp0egSvASXdMaZkitUD16z?usp=sharing)
+**Chạy trên Google Colab:**
+
+| Notebook | Nội dung | Link |
+| :--- | :--- | :---: |
+| `02_eda_multidataset` | EDA so sánh 3 bộ dữ liệu | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1xFJ2FiCXioHGCyBr35uyQQuukKE6OwYg) |
+| `04_multidataset_modeling` | In-Domain & Zero-Shot OOD | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/17uAqc_cIp0xQCQ-yVcFqg96jZ1yf0K44) |
+| `05_benchmark_and_error_analysis` | 11 mô hình, phân tích lỗi, 5-Fold CV | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1wnOQ5vUl8azp0egSvASXdMaZkitUD16z?usp=sharing) |
 
 ---
 
