@@ -8,7 +8,7 @@ Hệ thống phân tầng mức độ rủi ro học tập của sinh viên (4 m
 | :--- | :--- | :---: |
 | `02_eda_multidataset` | EDA so sánh 3 bộ dữ liệu | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1xFJ2FiCXioHGCyBr35uyQQuukKE6OwYg) |
 | `04_multidataset_modeling` | In-Domain & Zero-Shot OOD | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/17uAqc_cIp0xQCQ-yVcFqg96jZ1yf0K44) |
-| `05_benchmark_and_error_analysis` | 11 mô hình, phân tích lỗi, 5-Fold CV | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1wnOQ5vUl8azp0egSvASXdMaZkitUD16z?usp=sharing) |
+| `05_benchmark_and_error_analysis` | 11 mô hình, phân tích lỗi, 5-Fold CV | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1E99fAL4du8p_Gnfd3VRU_VpbjfpkD9MD?usp=sharing) |
 
 ---
 
@@ -61,7 +61,7 @@ Chi tiết đặc tả schema và quy tắc ánh xạ:
 
 - **OULAD (23 đặc trưng, 4 mô hình cốt lõi tích hợp web):** LightGBM dẫn đầu Validation F1 (`84.03%`), XGBoost nhỉnh hơn trên Test F1 (`84.98%`) & AUC (`98.89%`), Random Forest dẫn đầu Balanced Accuracy (`89.86%`). Kết quả lưu tại `notebooks/models/model_metrics.json`.
 - **In-Domain & Zero-Shot OOD (12 đặc trưng bất biến):** Trên `UCI_Dropout` (nhãn thực tế `Graduate`/`Enrolled`/`Dropout`), Logistic Regression dẫn đầu cả In-Domain (`67.35%`) lẫn Zero-Shot OOD từ OULAD (`34.18%`). Kết quả lưu tại `notebooks/models/multidataset_benchmark.json`.
-- **Benchmark mở rộng 11 mô hình & Phân tích lỗi ([Google Colab](https://colab.research.google.com/drive/1wnOQ5vUl8azp0egSvASXdMaZkitUD16z?usp=sharing)):**
+- **Benchmark mở rộng 11 mô hình & Phân tích lỗi ([Google Colab](https://colab.research.google.com/drive/1E99fAL4du8p_Gnfd3VRU_VpbjfpkD9MD?usp=sharing)):**
   - `HistGradientBoosting` đạt Macro F1 cao nhất trên OULAD Test (**`85.01%`**); `Stacking Ensemble` hạ tỷ lệ bỏ sót nguy hiểm xuống thấp nhất (**`2.86%`**); `Tabular ResNet` (PyTorch) đạt `78.61%`.
   - **Ablation Study** xác nhận rò rỉ cấu trúc nhãn ở `OULAD` (`0.90 → 0.35`) và `UCI_Perf` (`1.00 → 0.48`) khi bỏ tỷ lệ đạt TC, GPA và CPA, trong khi `UCI_Dropout` giữ nguyên (`0.67 → 0.67`).
   - **Kiểm định chéo phân tầng 5 vòng (Round 1–5, Mean ± Std):** trên OULAD, LightGBM đạt Macro F1 `85.00% ± 1.30%`, 4 mô hình dẫn đầu chênh nhau nhỏ hơn độ lệch chuẩn; trên UCI Dropout, Stacking Ensemble đạt `69.42% ± 1.47%`. Lớp thiểu số High là nguồn biến động chính (F1-High ± 3–5 điểm).
